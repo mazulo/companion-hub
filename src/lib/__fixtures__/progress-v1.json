@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "guideVersion": "1.0.0",
+  "updatedAt": "2026-12-01T20:15:00.000Z",
+  "data": {
+    "cards": { "c-first-bench": true, "c-dash-cloak": true, "c-merchant-lantern": false },
+    "subtasks": { "st-market-lantern": true, "st-market-key": true },
+    "counters": { "t-mask-shards": 3 },
+    "checklist": { "ci-painting-gate": true, "ci-painting-market": false },
+    "ui": { "hideCompleted": true, "onlyMissables": false, "activeSection": "s2-descent" }
+  }
+}
