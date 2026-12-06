@@ -14,7 +14,9 @@
     "format": "biome check --write .",
     "validate-guides": "bun scripts/validate-guides.ts",
     "fetch-maps": "bun scripts/fetch-maps.ts",
-    "icons": "bun scripts/generate-icons.ts"
+    "icons": "bun scripts/generate-icons.ts",
+    "check:bundle": "bun scripts/check-bundle.ts",
+    "check:size": "bun scripts/check-file-length.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
