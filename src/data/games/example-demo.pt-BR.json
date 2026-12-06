@@ -1,0 +1,200 @@
+{
+  "meta": {
+    "slug": "example-demo",
+    "title": "Ecos da Cripta (Demo)",
+    "subtitle": "Metroidvania fictício para testar o app",
+    "language": "pt-BR",
+    "version": "1.0.0",
+    "sectionTerm": "Etapa",
+    "spoilerPolicy": "zero",
+    "navigationStyle": "relative-2d",
+    "themeAccent": "amber",
+    "isDemo": true,
+    "sources": [{ "label": "Guia de exemplo do Companion Hub", "url": "https://example.com/companion-hub-demo" }]
+  },
+  "sections": [
+    {
+      "id": "s1-awakening",
+      "order": 1,
+      "title": "O Despertar",
+      "subtitle": "Portão Submerso e Salões de Brasa",
+      "description": "Pegue o dash e libere o primeiro atalho antes de descer.",
+      "cards": [
+        {
+          "id": "c-first-bench",
+          "title": "Ativar o primeiro banco",
+          "areaId": "sunken-gate",
+          "areaLabel": "Portão Submerso",
+          "aliases": ["first bench", "Sunken Gate"],
+          "summary": "Siga para a direita até o banco de pedra e descanse.",
+          "missable": false,
+          "details": {
+            "whereToGo": "Do início, vá sempre para a direita. O banco fica logo depois da estátua quebrada.",
+            "steps": ["Quebre o vaso perto da estátua para pegar 20 moedas.", "Sente no banco para salvar."],
+            "tips": ["Descansar reaparece os inimigos. Junte as moedas antes."]
+          }
+        },
+        {
+          "id": "c-dash-cloak",
+          "title": "Pegar a Capa do Dash",
+          "areaId": "ember-halls",
+          "areaLabel": "Salões de Brasa",
+          "aliases": ["Dash Cloak", "mothwing"],
+          "summary": "Derrote o Guardião de Brasa e pegue o dash.",
+          "missable": false,
+          "details": {
+            "whereToGo": "Do banco, desça pelo poço e siga para a esquerda até a porta com tochas.",
+            "steps": [
+              "Pule a plataforma que cai na segunda sala.",
+              "Enfrente o Guardião de Brasa. Ele ataca três vezes e para.",
+              "Pegue a capa no altar."
+            ],
+            "tips": ["Fique embaixo dele quando ele pular. A onda de fogo não pega ali."]
+          }
+        },
+        {
+          "id": "c-merchant-lantern",
+          "title": "Comprar a lanterna da mercadora",
+          "areaId": "hollow-market",
+          "areaLabel": "Mercado Oco",
+          "aliases": ["lantern", "merchant", "Hollow Market"],
+          "summary": "Compre a lanterna antes de descer o elevador.",
+          "missable": true,
+          "missableWarning": "A mercadora vai embora quando o elevador desce. Compre antes.",
+          "details": {
+            "whereToGo": "Suba pela parede à direita do banco usando o dash. A loja fica no topo.",
+            "steps": [
+              "Fale com a mercadora.",
+              "Responda \"Estou só de passagem\" para ganhar desconto.",
+              "Compre a Lanterna por 150 moedas."
+            ],
+            "tips": ["Tenha pelo menos 150 moedas antes de subir."]
+          },
+          "subtasks": [
+            { "id": "st-market-lantern", "label": "Lanterna" },
+            { "id": "st-market-map", "label": "Mapa da área", "note": "Opcional, 40 moedas" },
+            { "id": "st-market-key", "label": "Chave simples", "note": "Abre o baú do Portão" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2-descent",
+      "order": 2,
+      "title": "A Descida",
+      "subtitle": "Elevador e Mercado Oco",
+      "cards": [
+        {
+          "id": "c-gate-chest",
+          "title": "Abrir o baú do Portão",
+          "areaId": "sunken-gate",
+          "areaLabel": "Portão Submerso",
+          "summary": "Use a chave simples no baú embaixo da ponte.",
+          "missable": false,
+          "details": {
+            "whereToGo": "Volte ao Portão Submerso. Desça pela esquerda da ponte quebrada.",
+            "steps": ["Use a chave simples no baú.", "Pegue o Fragmento de Máscara."]
+          }
+        },
+        {
+          "id": "c-elevator",
+          "title": "Descer o elevador",
+          "areaId": "hollow-market",
+          "areaLabel": "Mercado Oco",
+          "summary": "Ponto sem volta. Confira os perdíveis antes.",
+          "missable": false,
+          "details": {
+            "whereToGo": "No fundo do Mercado Oco, à esquerda da loja.",
+            "steps": ["Puxe a alavanca.", "Confirme a descida."],
+            "tips": ["Depois de descer, o Mercado fica fechado até o fim do jogo."]
+          }
+        },
+        {
+          "id": "c-relic-hunter",
+          "title": "Ajudar o caçador de relíquias",
+          "areaLabel": "Fundo do elevador",
+          "aliases": ["relic hunter"],
+          "summary": "Entregue 3 relíquias para ganhar o amuleto.",
+          "missable": true,
+          "missableWarning": "Ele some se você derrotar o próximo chefe antes de entregar.",
+          "needsVerification": true,
+          "details": {
+            "steps": ["Fale com ele três vezes.", "Entregue cada relíquia separadamente."]
+          },
+          "subtasks": [
+            { "id": "st-relic-1", "label": "Relíquia 1" },
+            { "id": "st-relic-2", "label": "Relíquia 2" },
+            { "id": "st-relic-3", "label": "Relíquia 3" }
+          ]
+        }
+      ]
+    }
+  ],
+  "trackers": [
+    {
+      "id": "t-mask-shards",
+      "type": "counter",
+      "title": "Fragmentos de Máscara",
+      "description": "Quatro fragmentos dão uma máscara extra.",
+      "target": 4,
+      "note": "Junte 4 antes do segundo chefe."
+    },
+    {
+      "id": "t-paintings",
+      "type": "checklist",
+      "title": "Quadros escondidos",
+      "items": [
+        { "id": "ci-painting-gate", "label": "Quadro do Portão", "hint": "Atrás da cachoeira, à esquerda" },
+        { "id": "ci-painting-halls", "label": "Quadro dos Salões", "hint": "Sala secreta acima do Guardião" },
+        { "id": "ci-painting-market", "label": "Quadro do Mercado", "hint": "Acima da loja, use o dash" }
+      ]
+    },
+    {
+      "id": "t-strategy",
+      "type": "notes",
+      "title": "Estratégia",
+      "entries": [
+        { "title": "Upgrade prioritário", "body": "Melhore a espada antes de comprar amuletos." },
+        { "title": "Economia", "body": "Inimigos voadores dão o dobro de moedas." }
+      ]
+    }
+  ],
+  "atlas": [
+    {
+      "id": "sunken-gate",
+      "name": "Portão Submerso",
+      "originalName": "Sunken Gate",
+      "region": "Superfície",
+      "image": "sunken-gate.svg",
+      "connections": { "right": ["Salões de Brasa"], "down": ["Mercado Oco"] },
+      "highlights": [
+        { "kind": "save", "label": "Banco de pedra", "note": "Depois da estátua" },
+        { "kind": "item", "label": "Baú trancado", "note": "Embaixo da ponte" }
+      ]
+    },
+    {
+      "id": "ember-halls",
+      "name": "Salões de Brasa",
+      "originalName": "Ember Halls",
+      "region": "Superfície",
+      "image": "ember-halls.svg",
+      "connections": { "left": ["Portão Submerso"] },
+      "highlights": [
+        { "kind": "boss", "label": "Guardião de Brasa" },
+        { "kind": "item", "label": "Capa do Dash" }
+      ]
+    },
+    {
+      "id": "hollow-market",
+      "name": "Mercado Oco",
+      "originalName": "Hollow Market",
+      "region": "Subsolo",
+      "image": "hollow-market.svg",
+      "connections": { "up": ["Portão Submerso"], "other": ["Elevador para o fundo"] },
+      "highlights": [
+        { "kind": "shop", "label": "Mercadora", "note": "Vai embora após o elevador" },
+        { "kind": "npc", "label": "Caçador de relíquias" }
+      ]
+    }
+  ]
+}

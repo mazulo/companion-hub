@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+  <rect width="1600" height="1000" fill="#111318"/>
+  <g fill="none" stroke="#a855f7" stroke-width="6">
+    <rect x="120" y="420" width="360" height="200" rx="12"/>
+    <rect x="620" y="300" width="420" height="320" rx="12"/>
+    <rect x="1180" y="420" width="300" height="200" rx="12"/>
+    <rect x="720" y="700" width="220" height="220" rx="12"/>
+  </g>
+  <g stroke="#e6e8ec" stroke-width="4">
+    <line x1="480" y1="520" x2="620" y2="520"/>
+    <line x1="1040" y1="520" x2="1180" y2="520"/>
+    <line x1="830" y1="620" x2="830" y2="700"/>
+  </g>
+  <g fill="#f2b544"><circle cx="300" cy="520" r="18"/><circle cx="1330" cy="520" r="18"/></g>
+  <g font-family="system-ui, sans-serif" fill="#e6e8ec">
+    <text x="800" y="120" font-size="64" text-anchor="middle" font-weight="700">Hollow Market</text>
+    <text x="800" y="190" font-size="32" text-anchor="middle" fill="#9aa1ad">Placeholder map for the demo guide</text>
+    <text x="300" y="580" font-size="28" text-anchor="middle">Save</text>
+    <text x="1330" y="580" font-size="28" text-anchor="middle">Exit</text>
+  </g>
+</svg>

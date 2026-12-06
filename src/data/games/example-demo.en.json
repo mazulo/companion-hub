@@ -1,0 +1,200 @@
+{
+  "meta": {
+    "slug": "example-demo",
+    "title": "Crypt Echoes (Demo)",
+    "subtitle": "Fictional Metroidvania to try the app",
+    "language": "en",
+    "version": "1.0.0",
+    "sectionTerm": "Stage",
+    "spoilerPolicy": "zero",
+    "navigationStyle": "relative-2d",
+    "themeAccent": "amber",
+    "isDemo": true,
+    "sources": [{ "label": "Companion Hub sample guide", "url": "https://example.com/companion-hub-demo" }]
+  },
+  "sections": [
+    {
+      "id": "s1-awakening",
+      "order": 1,
+      "title": "The Awakening",
+      "subtitle": "Sunken Gate and Ember Halls",
+      "description": "Get the dash and open the first shortcut before going down.",
+      "cards": [
+        {
+          "id": "c-first-bench",
+          "title": "Activate the first bench",
+          "areaId": "sunken-gate",
+          "areaLabel": "Sunken Gate",
+          "aliases": ["primeiro banco", "Portão Submerso"],
+          "summary": "Head right to the stone bench and rest.",
+          "missable": false,
+          "details": {
+            "whereToGo": "From the start, keep going right. The bench is just past the broken statue.",
+            "steps": ["Break the vase near the statue for 20 coins.", "Sit on the bench to save."],
+            "tips": ["Resting respawns enemies. Grab the coins first."]
+          }
+        },
+        {
+          "id": "c-dash-cloak",
+          "title": "Get the Dash Cloak",
+          "areaId": "ember-halls",
+          "areaLabel": "Ember Halls",
+          "aliases": ["Capa do Dash"],
+          "summary": "Beat the Ember Warden and take the dash.",
+          "missable": false,
+          "details": {
+            "whereToGo": "From the bench, drop down the shaft and go left to the door with torches.",
+            "steps": [
+              "Jump the falling platform in the second room.",
+              "Fight the Ember Warden. It attacks three times, then pauses.",
+              "Take the cloak from the altar."
+            ],
+            "tips": ["Stand under it when it jumps. The fire wave misses that spot."]
+          }
+        },
+        {
+          "id": "c-merchant-lantern",
+          "title": "Buy the merchant's lantern",
+          "areaId": "hollow-market",
+          "areaLabel": "Hollow Market",
+          "aliases": ["lanterna", "mercadora", "Mercado Oco"],
+          "summary": "Buy the lantern before taking the elevator down.",
+          "missable": true,
+          "missableWarning": "The merchant leaves once the elevator goes down. Buy it first.",
+          "details": {
+            "whereToGo": "Climb the wall right of the bench using the dash. The shop is at the top.",
+            "steps": [
+              "Talk to the merchant.",
+              "Answer \"Just passing through\" for a discount.",
+              "Buy the Lantern for 150 coins."
+            ],
+            "tips": ["Have at least 150 coins before climbing up."]
+          },
+          "subtasks": [
+            { "id": "st-market-lantern", "label": "Lantern" },
+            { "id": "st-market-map", "label": "Area map", "note": "Optional, 40 coins" },
+            { "id": "st-market-key", "label": "Simple key", "note": "Opens the Gate chest" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2-descent",
+      "order": 2,
+      "title": "The Descent",
+      "subtitle": "Elevator and Hollow Market",
+      "cards": [
+        {
+          "id": "c-gate-chest",
+          "title": "Open the Gate chest",
+          "areaId": "sunken-gate",
+          "areaLabel": "Sunken Gate",
+          "summary": "Use the simple key on the chest under the bridge.",
+          "missable": false,
+          "details": {
+            "whereToGo": "Go back to the Sunken Gate. Drop down left of the broken bridge.",
+            "steps": ["Use the simple key on the chest.", "Take the Mask Shard."]
+          }
+        },
+        {
+          "id": "c-elevator",
+          "title": "Take the elevator down",
+          "areaId": "hollow-market",
+          "areaLabel": "Hollow Market",
+          "summary": "Point of no return. Check missables first.",
+          "missable": false,
+          "details": {
+            "whereToGo": "At the back of the Hollow Market, left of the shop.",
+            "steps": ["Pull the lever.", "Confirm the descent."],
+            "tips": ["After going down, the Market stays closed until the end of the game."]
+          }
+        },
+        {
+          "id": "c-relic-hunter",
+          "title": "Help the relic hunter",
+          "areaLabel": "Elevator bottom",
+          "aliases": ["caçador de relíquias"],
+          "summary": "Hand in 3 relics to get the charm.",
+          "missable": true,
+          "missableWarning": "He disappears if you beat the next boss before handing them in.",
+          "needsVerification": true,
+          "details": {
+            "steps": ["Talk to him three times.", "Hand in each relic separately."]
+          },
+          "subtasks": [
+            { "id": "st-relic-1", "label": "Relic 1" },
+            { "id": "st-relic-2", "label": "Relic 2" },
+            { "id": "st-relic-3", "label": "Relic 3" }
+          ]
+        }
+      ]
+    }
+  ],
+  "trackers": [
+    {
+      "id": "t-mask-shards",
+      "type": "counter",
+      "title": "Mask Shards",
+      "description": "Four shards give an extra mask.",
+      "target": 4,
+      "note": "Collect 4 before the second boss."
+    },
+    {
+      "id": "t-paintings",
+      "type": "checklist",
+      "title": "Hidden paintings",
+      "items": [
+        { "id": "ci-painting-gate", "label": "Gate painting", "hint": "Behind the waterfall, to the left" },
+        { "id": "ci-painting-halls", "label": "Halls painting", "hint": "Secret room above the Warden" },
+        { "id": "ci-painting-market", "label": "Market painting", "hint": "Above the shop, use the dash" }
+      ]
+    },
+    {
+      "id": "t-strategy",
+      "type": "notes",
+      "title": "Strategy",
+      "entries": [
+        { "title": "Priority upgrade", "body": "Upgrade the sword before buying charms." },
+        { "title": "Economy", "body": "Flying enemies drop double coins." }
+      ]
+    }
+  ],
+  "atlas": [
+    {
+      "id": "sunken-gate",
+      "name": "Sunken Gate",
+      "originalName": "Portão Submerso",
+      "region": "Surface",
+      "image": "sunken-gate.svg",
+      "connections": { "right": ["Ember Halls"], "down": ["Hollow Market"] },
+      "highlights": [
+        { "kind": "save", "label": "Stone bench", "note": "Past the statue" },
+        { "kind": "item", "label": "Locked chest", "note": "Under the bridge" }
+      ]
+    },
+    {
+      "id": "ember-halls",
+      "name": "Ember Halls",
+      "originalName": "Salões de Brasa",
+      "region": "Surface",
+      "image": "ember-halls.svg",
+      "connections": { "left": ["Sunken Gate"] },
+      "highlights": [
+        { "kind": "boss", "label": "Ember Warden" },
+        { "kind": "item", "label": "Dash Cloak" }
+      ]
+    },
+    {
+      "id": "hollow-market",
+      "name": "Hollow Market",
+      "originalName": "Mercado Oco",
+      "region": "Underground",
+      "image": "hollow-market.svg",
+      "connections": { "up": ["Sunken Gate"], "other": ["Elevator to the bottom"] },
+      "highlights": [
+        { "kind": "shop", "label": "Merchant", "note": "Leaves after the elevator" },
+        { "kind": "npc", "label": "Relic hunter" }
+      ]
+    }
+  ]
+}
