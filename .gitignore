@@ -7,3 +7,5 @@ coverage
 *.tsbuildinfo
 .DS_Store
 .memsearch
+test-results
+playwright-report
