@@ -1,0 +1,72 @@
+# Guide style rules
+
+These rules decide whether a guide is usable mid-game, on a phone, at night. Follow all of them.
+
+## Language and names
+
+- Write the whole guide in `meta.language`, the language the player has the game set to.
+- Use item, area, NPC, boss and menu names exactly as the game shows them in that language. If the player runs the game in English, write "Dirtmouth", never a translated name.
+- Put the same name in the other language in `aliases` or `originalName`, so search works both ways.
+- Quote dialogue options exactly as they appear on screen.
+
+## Spoilers
+
+With `spoilerPolicy: "zero"`, the default:
+
+- No plot, lore, twists, character fates, endings or boss identities beyond their on-screen name.
+- Describe what to do, not why it matters to the story. "Talk to the merchant twice" is fine. "The merchant is secretly the king" is not.
+- Name a boss only when the player is about to fight it.
+- Rewards are fine when they drive a decision: "gives the dash ability".
+
+`minimal` allows naming upcoming areas and bosses. `full` allows story context.
+
+## Directions
+
+- `navigationStyle: "relative-2d"` for side-scrollers and Metroidvanias: left, right, up, down, plus visible landmarks. Never north, south, east or west.
+- `"cardinal"` only when the game has a compass or a map with cardinal labels.
+- `"landmarks"` for 3D games without a compass: "past the broken bridge, toward the red tower".
+
+## Cards
+
+- **title:** short imperative, under 40 characters. "Get the Dash Cloak".
+- **summary:** one line, under 140 characters. What to do, not how.
+- **whereToGo:** start point and route in one or two sentences, with landmarks.
+- **steps:** one action per step, in exact order, 2 to 6 steps. Short sentences. Include required dialogue choices.
+- **tips:** only real gotchas. Gold or item requirements, things that only appear later, enemies that respawn, softlocks. Leave it out instead of writing filler.
+- Split a card that needs more than 6 steps.
+- Write in your own short words. Never paste paragraphs from a wiki.
+
+## Missables
+
+- Anything that can be locked out by progress gets `missable: true` and a `missableWarning`.
+- The warning names the point of no return: "The merchant leaves once the elevator goes down."
+- Put the missable card **before** the card that crosses the point of no return, in the same section or earlier.
+- The point-of-no-return card says so in its summary: "Point of no return. Check missables first."
+
+## Subtasks
+
+Use `subtasks` for dense places: hubs, towns, shops, dungeons with several pickups, NPCs that need several visits. One subtask per thing to collect or do, short label, optional `note` with cost or condition.
+
+## Trackers
+
+Add a tracker for each recurring mechanic:
+
+- `counter` for anything counted toward a goal: shards, keys, NPC visits. Use `note` for the condition that matters, like "Have 4 before the second boss".
+- `checklist` for global collectibles with a one-line location `hint`.
+- `notes` for build advice, upgrade priority, economy tips. No spoilers.
+
+The missables radar is built from the cards automatically. Never add it as a tracker.
+
+## Atlas
+
+- One area per in-game map region the player navigates.
+- `highlights` use the kinds `save`, `npc`, `item`, `boss`, `shop`, `other`, each with a short label and optional note.
+- `connections` list neighbor area names per direction, using the same direction style as the guide.
+- An area without a map image still needs highlights and connections. Text alone has to be enough to navigate.
+
+## IDs
+
+- IDs are lowercase with hyphens: `c-dash-cloak`, `st-market-key`, `t-mask-shards`.
+- Prefix by type: `s-` sections, `c-` cards, `st-` subtasks, `t-` trackers, `ci-` checklist items. Atlas IDs are the area name in kebab case.
+- Never rename, reuse or recycle an ID once a guide is published. Saved progress is keyed by ID.
+- A second language for the same game reuses the same IDs for the same content.
