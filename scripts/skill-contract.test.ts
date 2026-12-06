@@ -26,11 +26,14 @@ describe("skill contract", () => {
     expect(paths).toContain("src/data/games/");
   });
 
-  it.each(namedPaths(skill))("path %s exists", (path) => {
+  // tasks/ is local working space, created by the workflow and never committed.
+  it.each(namedPaths(skill).filter((p) => !p.startsWith("tasks/")))("path %s exists", (path) => {
     const base = path.startsWith("references/") ? skillDir : root;
-    // tasks/ files are created by the workflow itself; only their folder must exist.
-    const target = path.startsWith("tasks/") ? "tasks" : path;
-    expect(existsSync(join(base, target)), `${path} is named in SKILL.md but missing`).toBe(true);
+    expect(existsSync(join(base, path)), `${path} is named in SKILL.md but missing`).toBe(true);
+  });
+
+  it("keeps tasks/ out of git, since the workflow writes local files there", () => {
+    expect(readFileSync(join(root, ".gitignore"), "utf8")).toMatch(/^tasks\/$/m);
   });
 
   it.each(["validate-guides", "fetch-maps", "test", "build"])("bun run %s exists", (script) => {

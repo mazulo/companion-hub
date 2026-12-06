@@ -9,3 +9,6 @@ coverage
 .memsearch
 test-results
 playwright-report
+
+# Local planning notes, never committed
+tasks/
