@@ -27,6 +27,26 @@
     {
       "includes": ["**/*.test.ts", "**/*.test.tsx"],
       "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } }
+    },
+    {
+      "includes": ["src/features/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/features/**", "@/app/**", "../**"],
+                    "message": "A feature imports only its own files, core, ui, i18n, types and data. The app layer wires features together."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "javascript": {
