@@ -8,7 +8,6 @@ const MAX_LINES = 200;
 const RATCHET: Record<string, number> = {
   "src/components/SyncJsonModal.tsx": 268,
   "src/components/MapViewerModal.tsx": 266,
-  "src/i18n/strings.ts": 203,
   "src/components/GuideTab.tsx": 202,
   "scripts/fetch-maps.ts": 221,
 };
