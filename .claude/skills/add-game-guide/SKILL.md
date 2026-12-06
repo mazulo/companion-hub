@@ -48,7 +48,7 @@ Pick the slug: lowercase with hyphens, from the game's English title, like `holl
 1. Create `src/data/games/<slug>.<language>.json`. Copy the shape of `src/data/games/example-demo.en.json`.
 2. Fill `meta`: `version` starts at `1.0.0`. Leave `isDemo` out.
 3. Follow `references/guide-style-rules.md` for every card, tracker and atlas area.
-4. Updating an existing guide: bump `meta.version` (patch for fixes, minor for new content), keep every existing ID, and only add new IDs. Removing a card is fine; its saved progress is dropped on the next load.
+4. Updating an existing guide: bump the patch number of `meta.version` for fixes and the minor number for new content. Keep every existing ID and only add new ones. Removing a card is fine; its saved progress is dropped on the next load.
 
 ## 5. Verify
 
