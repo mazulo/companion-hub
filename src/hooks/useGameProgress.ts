@@ -30,6 +30,8 @@ const memoryStorage = (): KeyValueStorage => {
   };
 };
 
+export type GameProgress = ReturnType<typeof useGameProgress>;
+
 export function useGameProgress(guide: Guide, storage: KeyValueStorage | null = defaultStorage()) {
   const store = useMemo(() => storage ?? memoryStorage(), [storage]);
   const key = guideKey(guide.meta);
