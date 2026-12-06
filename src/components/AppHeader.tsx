@@ -7,9 +7,10 @@ type Props = {
   totals: { done: number; total: number; percent: number };
   saveFailed: boolean;
   onSwitchGame: () => void;
+  onOpenSync: () => void;
 };
 
-export function AppHeader({ meta, totals, saveFailed, onSwitchGame }: Props) {
+export function AppHeader({ meta, totals, saveFailed, onSwitchGame, onOpenSync }: Props) {
   const { t } = useLocale();
   const ref = useRef<HTMLElement>(null);
 
@@ -36,7 +37,15 @@ export function AppHeader({ meta, totals, saveFailed, onSwitchGame }: Props) {
         >
           ← {t.switchGame}
         </button>
-        <span className="text-xs text-gray-500">{meta.language}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-gray-500">{meta.language}</span>
+          <button
+            className="min-h-11 rounded-lg border border-obsidian-600 px-3 text-sm hover:bg-obsidian-800"
+            onClick={onOpenSync}
+          >
+            ⇄ {t.syncJson}
+          </button>
+        </div>
       </div>
       <h1 className="truncate text-lg font-bold leading-tight">{meta.title}</h1>
       <div className="mt-2 flex items-center gap-3">

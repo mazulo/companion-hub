@@ -7,7 +7,9 @@ import { accentStyle } from "../lib/theme.ts";
 import type { Guide } from "../types/guide.schema.ts";
 import { AppHeader } from "./AppHeader.tsx";
 import { GuideTab } from "./GuideTab.tsx";
+import { SyncJsonModal } from "./SyncJsonModal.tsx";
 import { TabBar } from "./TabBar.tsx";
+import { TrackersTab } from "./TrackersTab.tsx";
 
 type GameRoute = Extract<Route, { name: "game" }>;
 type Props = { route: GameRoute; navigate: (route: Route) => void };
@@ -46,7 +48,13 @@ export function GameView({ route, navigate }: Props) {
 function LoadedGame({ guide, route, navigate }: Props & { guide: Guide }) {
   const { t } = useLocale();
   const game = useGameProgress(guide);
+  const [syncOpen, setSyncOpen] = useState(false);
   const go = (tab: Tab, extra: Partial<GameRoute> = {}) => navigate({ name: "game", key: route.key, tab, ...extra });
+
+  // A tab switch starts at the top. Deep links handle their own scrolling.
+  useEffect(() => {
+    if (!route.card && !route.area) window.scrollTo(0, 0);
+  }, [route.tab, route.card, route.area]);
 
   useEffect(() => {
     document.title = `${guide.meta.title} · ${t.appName}`;
@@ -62,6 +70,7 @@ function LoadedGame({ guide, route, navigate }: Props & { guide: Guide }) {
         totals={game.totals}
         saveFailed={game.saveFailed}
         onSwitchGame={() => navigate({ name: "home" })}
+        onOpenSync={() => setSyncOpen(true)}
       />
       {route.tab === "guide" && (
         <GuideTab
@@ -72,8 +81,12 @@ function LoadedGame({ guide, route, navigate }: Props & { guide: Guide }) {
           onOpenMap={(areaId) => go("atlas", { area: areaId })}
         />
       )}
-      {route.tab !== "guide" && <p className="p-6 pb-24 text-center text-gray-400">{t.comingSoon}</p>}
+      {route.tab === "trackers" && (
+        <TrackersTab guide={guide} game={game} onGoToCard={(cardId) => go("guide", { card: cardId })} />
+      )}
+      {route.tab === "atlas" && <p className="p-6 pb-24 text-center text-gray-400">{t.comingSoon}</p>}
       <TabBar active={route.tab} onChange={(tab) => go(tab)} />
+      <SyncJsonModal guide={guide} game={game} open={syncOpen} onClose={() => setSyncOpen(false)} />
     </div>
   );
 }
