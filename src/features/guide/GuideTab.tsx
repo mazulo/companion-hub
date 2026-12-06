@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { filterGuide } from "@/core/guide/filter.ts";
 import { setUi } from "@/core/progress/actions.ts";
+import { continueTarget } from "@/core/resume/continue.ts";
+import { hasAnyProgress } from "@/core/resume/plan.ts";
 import { useProgress, useProgressStore } from "@/hooks/ProgressStoreContext.tsx";
 import { useLocale } from "@/i18n/LocaleProvider.tsx";
 import { Button } from "@/ui/Button.tsx";
@@ -28,6 +30,8 @@ export function GuideTab({ focusCardId, onOpenMap }: Props) {
     [guide, query, hideCompleted, onlyMissables, progress],
   );
   const areaNames = useMemo(() => new Map(guide.atlas.map((a) => [a.id, a.name])), [guide.atlas]);
+  const nextTarget = useMemo(() => continueTarget(guide, progress), [guide, progress]);
+  const showContinue = nextTarget !== null && hasAnyProgress(progress);
   const filtering = query !== "" || hideCompleted || onlyMissables;
 
   // Deep link to a card clears active filters and scrolls to it; otherwise restores the last section.
@@ -80,6 +84,16 @@ export function GuideTab({ focusCardId, onOpenMap }: Props) {
       return next;
     });
 
+  const jumpToCard = (sectionId: string, cardId: string) => {
+    setQuery("");
+    setActiveSection(sectionId);
+    setOpenCards((prev) => new Set(prev).add(cardId));
+    store.update((d) => setUi(d, { activeSection: sectionId, hideCompleted: false, onlyMissables: false }));
+    requestAnimationFrame(() =>
+      document.getElementById(`card-${cardId}`)?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  };
+
   return (
     <div className="pb-24">
       <SectionNav
@@ -88,6 +102,26 @@ export function GuideTab({ focusCardId, onOpenMap }: Props) {
         activeSection={activeSection}
         onSelect={jumpTo}
       />
+
+      {showContinue && nextTarget && (
+        <div className="px-4 pt-3">
+          <button
+            type="button"
+            onClick={() => jumpToCard(nextTarget.section.id, nextTarget.card.id)}
+            className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-left transition-colors hover:bg-accent/15"
+          >
+            <span className="min-w-0">
+              <span className="block text-[11px] font-semibold uppercase tracking-wide text-accent">
+                {t.resume.continueHere}
+              </span>
+              <span className="block truncate text-sm font-medium text-gray-100">{nextTarget.card.title}</span>
+            </span>
+            <span className="shrink-0 text-xs text-gray-400">
+              {guide.meta.sectionTerm} {nextTarget.section.order}
+            </span>
+          </button>
+        </div>
+      )}
 
       <GuideFilters
         query={query}

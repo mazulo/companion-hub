@@ -100,6 +100,33 @@ export const ptBR = {
   updateNow: "Atualizar",
   offlineReady: "Pronto pra usar offline.",
   dismiss: "Ok",
+  resume: {
+    welcomeTitle: "Começando do zero ou já jogando?",
+    welcomeBody: "Se você já avançou no jogo, escolha seu ponto atual em vez de marcar card por card.",
+    startFresh: "Começando do zero",
+    alreadyPlaying: "Já estou jogando",
+    pickTitle: "Onde você está?",
+    pickHint: "Escolha o último marco que você já passou.",
+    outOfDate: "Este código está desatualizado. Escolha seu ponto abaixo.",
+    unknownItems: (n: number) =>
+      n === 1 ? "1 item não encontrado neste guia." : `${n} itens não encontrados neste guia.`,
+    reviewTitle: "Confirmar ponto",
+    willMark: (n: number) => (n === 1 ? "Isso marca 1 card como feito." : `Isso marca ${n} cards como feitos.`),
+    alreadyHave: (n: number) => (n === 1 ? "Você já tem 1." : `Você já tem ${n}.`),
+    missablesHeading: "Perdíveis até aqui",
+    missablesNote: "Feito e Perdi marcam o card pra o radar parar de avisar. Não sei deixa em aberto.",
+    answerDone: "Feito",
+    answerMissed: "Perdi",
+    answerUnsure: "Não sei",
+    apply: "Aplicar ponto",
+    applyWithMissables: "Feito ou perdi",
+    back: "Voltar",
+    pasteHeading: "Colar código de retomada",
+    pasteHint: "Cole o código CH1_... ou a resposta inteira do agente.",
+    pasteButton: "Usar código",
+    pasteInvalid: "Não achei um código de retomada válido.",
+    continueHere: "Continuar aqui",
+  },
 };
 
 export type Strings = typeof ptBR;

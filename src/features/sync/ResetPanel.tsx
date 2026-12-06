@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { setUi } from "@/core/progress/actions.ts";
 import { useProgressStore } from "@/hooks/ProgressStoreContext.tsx";
 import { useLocale } from "@/i18n/LocaleProvider.tsx";
 import { Button } from "@/ui/Button.tsx";
@@ -39,6 +40,8 @@ export function ResetPanel() {
               variant="danger"
               onClick={() => {
                 store.reset();
+                // Keep onboarded set so resetting progress does not re-show the first-open sheet.
+                store.update((d) => setUi(d, { onboarded: true }));
                 setConfirming(false);
                 setDone(true);
               }}

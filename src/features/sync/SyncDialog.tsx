@@ -5,10 +5,11 @@ import { Sheet } from "@/ui/Sheet.tsx";
 import { ExportPanel } from "./ExportPanel.tsx";
 import { ImportPanel } from "./ImportPanel.tsx";
 import { ResetPanel } from "./ResetPanel.tsx";
+import { ResumeCodePanel } from "./ResumeCodePanel.tsx";
 
-type Props = { open: boolean; onClose: () => void };
+type Props = { open: boolean; onClose: () => void; onResumeCode?: ((rawCode: string) => void) | undefined };
 
-export function SyncDialog({ open, onClose }: Props) {
+export function SyncDialog({ open, onClose, onResumeCode }: Props) {
   const { t } = useLocale();
 
   return (
@@ -23,6 +24,7 @@ export function SyncDialog({ open, onClose }: Props) {
             {t.close}
           </Button>
         </div>
+        {onResumeCode && <ResumeCodePanel onApply={onResumeCode} />}
         <ExportPanel />
         <ImportPanel />
         <ResetPanel />

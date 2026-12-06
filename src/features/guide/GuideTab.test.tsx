@@ -102,4 +102,24 @@ describe("GuideTab", () => {
     expect(sub2.checked).toBe(true);
     expect(sub3.checked).toBe(true);
   });
+
+  it("shows Continue here once progress exists and opens the next open card", () => {
+    render(
+      <LocaleProvider>
+        <ProgressStoreProvider guide={guide} storage={memory()}>
+          <GuideTab onOpenMap={vi.fn()} />
+        </ProgressStoreProvider>
+      </LocaleProvider>,
+    );
+
+    expect(screen.queryByRole("button", { name: /Continue here/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: 'Mark "Activate the first bench" as done' }));
+    const cont = screen.getByRole("button", { name: /Continue here/ });
+    expect(cont.textContent).toContain("Get the Dash Cloak");
+
+    fireEvent.click(cont);
+    const dashToggle = screen.getByRole("button", { name: /Get the Dash Cloak/, expanded: true });
+    expect(dashToggle).toBeTruthy();
+  });
 });

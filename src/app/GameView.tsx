@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { hasAnyProgress } from "@/core/resume/plan.ts";
 import type { Route, Tab } from "@/core/routes.ts";
 import { AtlasTab } from "@/features/atlas/AtlasTab.tsx";
 import { GuideTab } from "@/features/guide/GuideTab.tsx";
-import { SyncDialog } from "@/features/sync/SyncDialog.tsx";
 import { TrackersTab } from "@/features/trackers/TrackersTab.tsx";
-import { ProgressStoreProvider } from "@/hooks/ProgressStoreContext.tsx";
+import { ProgressStoreProvider, useProgress } from "@/hooks/ProgressStoreContext.tsx";
 import { useLocale } from "@/i18n/LocaleProvider.tsx";
 import type { Guide } from "@/types/guide.schema.ts";
 import { Button } from "@/ui/Button.tsx";
@@ -13,8 +13,11 @@ import { TabBar } from "./TabBar.tsx";
 import { accentStyle } from "./theme.ts";
 import { useGuide } from "./useGuide.ts";
 
+const SyncDialog = lazy(() => import("@/features/sync/SyncDialog.tsx").then((m) => ({ default: m.SyncDialog })));
+const ResumeSheet = lazy(() => import("@/features/resume/ResumeSheet.tsx").then((m) => ({ default: m.ResumeSheet })));
+
 type GameRoute = Extract<Route, { name: "game" }>;
-type Props = { route: GameRoute; navigate: (route: Route) => void };
+type Props = { route: GameRoute; navigate: (route: Route, options?: { replace?: boolean }) => void };
 
 export function GameView({ route, navigate }: Props) {
   const { t } = useLocale();
@@ -42,9 +45,22 @@ export function GameView({ route, navigate }: Props) {
 
 function LoadedGame({ guide, route, navigate }: Props & { guide: Guide }) {
   const { t } = useLocale();
+  const onboarded = useProgress((s) => s.data.ui.onboarded);
+  const hasProgress = useProgress((s) => hasAnyProgress(s.data));
   const [syncOpen, setSyncOpen] = useState(false);
+  const [pastedCode, setPastedCode] = useState<string | undefined>(undefined);
   const previousTab = useRef(route.tab);
   const go = (tab: Tab, extra: Partial<GameRoute> = {}) => navigate({ name: "game", key: route.key, tab, ...extra });
+
+  const activeCode = pastedCode ?? route.resume;
+  const showFirstOpen =
+    !activeCode && !route.card && !route.area && guide.checkpoints.length > 0 && !onboarded && !hasProgress;
+  const resumeOpen = Boolean(activeCode) || showFirstOpen;
+
+  const closeResume = () => {
+    setPastedCode(undefined);
+    if (route.resume) navigate({ name: "game", key: route.key, tab: route.tab }, { replace: true });
+  };
 
   // A tab switch starts at the top. Deep links handle their own scrolling.
   useEffect(() => {
@@ -73,7 +89,28 @@ function LoadedGame({ guide, route, navigate }: Props & { guide: Guide }) {
       {route.tab === "trackers" && <TrackersTab onGoToCard={(cardId) => go("guide", { card: cardId })} />}
       {route.tab === "atlas" && <AtlasTab key={route.area ?? "atlas"} guide={guide} focusAreaId={route.area} />}
       <TabBar active={route.tab} onChange={(tab) => go(tab)} />
-      <SyncDialog open={syncOpen} onClose={() => setSyncOpen(false)} />
+      {syncOpen && (
+        <Suspense fallback={null}>
+          <SyncDialog
+            open={syncOpen}
+            onClose={() => setSyncOpen(false)}
+            onResumeCode={(code) => {
+              setSyncOpen(false);
+              setPastedCode(code);
+            }}
+          />
+        </Suspense>
+      )}
+      {resumeOpen && (
+        <Suspense fallback={null}>
+          <ResumeSheet
+            open={resumeOpen}
+            initialMode={activeCode ? "pick" : "welcome"}
+            initialCode={activeCode}
+            onClose={closeResume}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
