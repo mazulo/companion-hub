@@ -29,6 +29,20 @@ You name a game. The `add-game-guide` skill researches the progression, the miss
 - **Written for playing, not reading.** No spoilers, directions that match the game's camera, missables flagged before you can lose them, names exactly as the game shows them in your language.
 - **Yours to keep.** Static files on free hosting, works offline, progress saved on your device.
 
+## Demo
+
+From `git clone` and asking your agent for a guide to using the generated app on a phone:
+
+<p align="center">
+  <a href="docs/demo.mp4">
+    <img src="docs/demo.gif" alt="Companion Hub walkthrough: git clone, agent skill prompt, checkpoint resume, guide, trackers, crisp map zoom and Sync JSON" width="900" />
+  </a>
+</p>
+
+<p align="center">
+  <sub>Click to open the full 720p 30fps video: <a href="docs/demo.mp4"><code>docs/demo.mp4</code></a></sub>
+</p>
+
 ## How it works
 
 ```mermaid

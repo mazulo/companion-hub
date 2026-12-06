@@ -29,6 +29,20 @@ Você diz o jogo. A skill `add-game-guide` pesquisa a progressão, as quests per
 - **Escrito pra jogar, não pra ler.** Sem spoilers, direções que batem com a câmera do jogo, perdíveis avisados antes de você perder, nomes exatamente como o jogo mostra no seu idioma.
 - **É seu.** Arquivos estáticos em hospedagem grátis, funciona offline, progresso salvo no seu aparelho.
 
+## Demo
+
+Do `git clone` e pedido pro agente até usar o app gerado no celular:
+
+<p align="center">
+  <a href="docs/demo.mp4">
+    <img src="docs/demo.gif" alt="Demonstração do Companion Hub: git clone, pedido na skill do agente, retomar de checkpoint, guia, trackers, zoom nítido no mapa e Sync JSON" width="900" />
+  </a>
+</p>
+
+<p align="center">
+  <sub>Clique pra abrir o vídeo completo em 720p 30fps: <a href="docs/demo.mp4"><code>docs/demo.mp4</code></a></sub>
+</p>
+
 ## Como funciona
 
 ```mermaid
