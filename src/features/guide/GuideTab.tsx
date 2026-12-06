@@ -1,0 +1,148 @@
+import { useEffect, useMemo, useState } from "react";
+import { filterGuide } from "@/core/guide/filter.ts";
+import { setUi } from "@/core/progress/actions.ts";
+import { useProgress, useProgressStore } from "@/hooks/ProgressStoreContext.tsx";
+import { useLocale } from "@/i18n/LocaleProvider.tsx";
+import { Button } from "@/ui/Button.tsx";
+import { GuideCard } from "./GuideCard.tsx";
+import { GuideFilters } from "./GuideFilters.tsx";
+import { SectionNav } from "./SectionNav.tsx";
+
+type Props = {
+  focusCardId?: string | undefined;
+  onOpenMap: (areaId: string) => void;
+};
+
+export function GuideTab({ focusCardId, onOpenMap }: Props) {
+  const { t } = useLocale();
+  const store = useProgressStore();
+  const { guide } = store;
+  const progress = useProgress((s) => s.data);
+  const [query, setQuery] = useState("");
+  const [openCards, setOpenCards] = useState<Set<string>>(() => new Set(focusCardId ? [focusCardId] : []));
+  const [activeSection, setActiveSection] = useState(progress.ui.activeSection ?? guide.sections[0]?.id);
+
+  const { hideCompleted, onlyMissables } = progress.ui;
+  const groups = useMemo(
+    () => filterGuide(guide, { query, hideCompleted, onlyMissables }, progress),
+    [guide, query, hideCompleted, onlyMissables, progress],
+  );
+  const areaNames = useMemo(() => new Map(guide.atlas.map((a) => [a.id, a.name])), [guide.atlas]);
+  const filtering = query !== "" || hideCompleted || onlyMissables;
+
+  // Deep link to a card clears active filters and scrolls to it; otherwise restores the last section.
+  useEffect(() => {
+    if (focusCardId) {
+      const ui = store.getSnapshot().data.ui;
+      if (ui.hideCompleted || ui.onlyMissables) {
+        store.update((d) => setUi(d, { hideCompleted: false, onlyMissables: false }));
+      }
+      const frame = requestAnimationFrame(() =>
+        document.getElementById(`card-${focusCardId}`)?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      );
+      return () => cancelAnimationFrame(frame);
+    }
+    const savedSection = store.getSnapshot().data.ui.activeSection;
+    if (savedSection) document.getElementById(`section-${savedSection}`)?.scrollIntoView({ block: "start" });
+    return undefined;
+  }, [focusCardId, store]);
+
+  // Highlight the pill of the section currently near the top of the viewport.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        const id = visible[0]?.target.getAttribute("data-section");
+        if (id) setActiveSection(id);
+      },
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
+    for (const { section } of groups) {
+      const el = document.getElementById(`section-${section.id}`);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, [groups]);
+
+  const jumpTo = (sectionId: string) => {
+    setActiveSection(sectionId);
+    store.update((d) => setUi(d, { activeSection: sectionId }));
+    document.getElementById(`section-${sectionId}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const toggleOpen = (cardId: string) =>
+    setOpenCards((prev) => {
+      const next = new Set(prev);
+      if (next.has(cardId)) next.delete(cardId);
+      else next.add(cardId);
+      return next;
+    });
+
+  return (
+    <div className="pb-24">
+      <SectionNav
+        sections={guide.sections}
+        sectionTerm={guide.meta.sectionTerm}
+        activeSection={activeSection}
+        onSelect={jumpTo}
+      />
+
+      <GuideFilters
+        query={query}
+        hideCompleted={hideCompleted}
+        onlyMissables={onlyMissables}
+        onQueryChange={setQuery}
+        onHideCompletedChange={(v) => store.update((d) => setUi(d, { hideCompleted: v }))}
+        onOnlyMissablesChange={(v) => store.update((d) => setUi(d, { onlyMissables: v }))}
+      />
+
+      {groups.length === 0 && (
+        <div className="px-4 py-10 text-center text-gray-400">
+          <p>{t.guide.noResults}</p>
+          {filtering && (
+            <Button
+              variant="secondary"
+              className="mt-3 px-4 text-accent"
+              onClick={() => {
+                setQuery("");
+                store.update((d) => setUi(d, { hideCompleted: false, onlyMissables: false }));
+              }}
+            >
+              {t.guide.clearFilters}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {groups.map(({ section, cards }) => (
+        <section
+          key={section.id}
+          id={`section-${section.id}`}
+          data-section={section.id}
+          className="scroll-mt-[calc(var(--header-h,96px)+56px)] px-4 pt-6"
+        >
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-accent">
+            {guide.meta.sectionTerm} {section.order}: {section.title}
+          </h2>
+          {section.subtitle && <p className="text-sm text-gray-400">{section.subtitle}</p>}
+          {section.description && <p className="mt-1 text-sm text-gray-500">{section.description}</p>}
+          <div className="mt-3 space-y-3">
+            {cards.map((card) => (
+              <GuideCard
+                key={card.id}
+                card={card}
+                open={openCards.has(card.id)}
+                highlighted={card.id === focusCardId}
+                mapAreaName={card.areaId ? areaNames.get(card.areaId) : undefined}
+                onToggleOpen={() => toggleOpen(card.id)}
+                onOpenMap={card.areaId ? () => onOpenMap(card.areaId!) : undefined}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,105 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { KeyValueStorage } from "@/core/progress/repository.ts";
+import demo from "@/data/games/example-demo.en.json";
+import { ProgressStoreProvider } from "@/hooks/ProgressStoreContext.tsx";
+import { LocaleProvider } from "@/i18n/LocaleProvider.tsx";
+import { guideSchema } from "@/types/guide.schema.ts";
+import { GuideTab } from "./GuideTab.tsx";
+
+const guide = guideSchema.parse(demo);
+
+function memory(): KeyValueStorage {
+  const map = new Map<string, string>();
+  return {
+    getItem: (k) => map.get(k) ?? null,
+    setItem: (k, v) => void map.set(k, v),
+    removeItem: (k) => void map.delete(k),
+  };
+}
+
+describe("GuideTab", () => {
+  beforeEach(() => {
+    window.localStorage.setItem("companion_hub:v1:locale", "en");
+    Element.prototype.scrollIntoView = vi.fn();
+    globalThis.IntersectionObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+      root = null;
+      rootMargin = "";
+      scrollMargin = "";
+      thresholds = [];
+    };
+  });
+
+  afterEach(() => {
+    cleanup();
+    window.localStorage.clear();
+  });
+
+  it("opens and closes card details and toggles card completion", () => {
+    render(
+      <LocaleProvider>
+        <ProgressStoreProvider guide={guide} storage={memory()}>
+          <GuideTab onOpenMap={vi.fn()} />
+        </ProgressStoreProvider>
+      </LocaleProvider>,
+    );
+
+    const toggle = screen.getByRole("button", { name: /Activate the first bench/ });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText(/Sit on the bench to save/)).toBeTruthy();
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+
+    const checkbox = screen.getByRole("checkbox", {
+      name: 'Mark "Activate the first bench" as done',
+    }) as HTMLInputElement;
+    expect(checkbox.checked).toBe(false);
+    fireEvent.click(checkbox);
+    expect(checkbox.checked).toBe(true);
+  });
+
+  it("auto-completes the parent card once all subtasks are checked, and stays reversible", () => {
+    render(
+      <LocaleProvider>
+        <ProgressStoreProvider guide={guide} storage={memory()}>
+          <GuideTab onOpenMap={vi.fn()} />
+        </ProgressStoreProvider>
+      </LocaleProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Buy the merchant's lantern/ }));
+
+    const parent = screen.getByRole("checkbox", {
+      name: 'Mark "Buy the merchant\'s lantern" as done',
+    }) as HTMLInputElement;
+    const sub1 = screen.getByRole("checkbox", { name: "Lantern" }) as HTMLInputElement;
+    const sub2 = screen.getByRole("checkbox", { name: "Area map" }) as HTMLInputElement;
+    const sub3 = screen.getByRole("checkbox", { name: "Simple key" }) as HTMLInputElement;
+
+    expect(parent.checked).toBe(false);
+    fireEvent.click(sub1);
+    fireEvent.click(sub2);
+    expect(parent.checked).toBe(false);
+    expect(screen.getByText("2/3")).toBeTruthy();
+
+    fireEvent.click(sub3);
+    expect(screen.getByText("3/3")).toBeTruthy();
+    expect(parent.checked).toBe(true);
+
+    // Parent completion remains reversible without unchecking subtasks.
+    fireEvent.click(parent);
+    expect(parent.checked).toBe(false);
+    expect(sub1.checked).toBe(true);
+    expect(sub2.checked).toBe(true);
+    expect(sub3.checked).toBe(true);
+  });
+});

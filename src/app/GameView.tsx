@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { GuideTab } from "@/components/GuideTab.tsx";
 import type { Route, Tab } from "@/core/routes.ts";
 import { AtlasTab } from "@/features/atlas/AtlasTab.tsx";
+import { GuideTab } from "@/features/guide/GuideTab.tsx";
 import { SyncDialog } from "@/features/sync/SyncDialog.tsx";
 import { TrackersTab } from "@/features/trackers/TrackersTab.tsx";
 import { ProgressStoreProvider } from "@/hooks/ProgressStoreContext.tsx";
-import { useGameProgress } from "@/hooks/useGameProgress.ts";
 import { useLocale } from "@/i18n/LocaleProvider.tsx";
 import type { Guide } from "@/types/guide.schema.ts";
 import { Button } from "@/ui/Button.tsx";
@@ -43,7 +42,6 @@ export function GameView({ route, navigate }: Props) {
 
 function LoadedGame({ guide, route, navigate }: Props & { guide: Guide }) {
   const { t } = useLocale();
-  const game = useGameProgress(guide);
   const [syncOpen, setSyncOpen] = useState(false);
   const previousTab = useRef(route.tab);
   const go = (tab: Tab, extra: Partial<GameRoute> = {}) => navigate({ name: "game", key: route.key, tab, ...extra });
@@ -68,8 +66,6 @@ function LoadedGame({ guide, route, navigate }: Props & { guide: Guide }) {
       {route.tab === "guide" && (
         <GuideTab
           key={route.card ?? "guide"}
-          guide={guide}
-          game={game}
           focusCardId={route.card}
           onOpenMap={(areaId) => go("atlas", { area: areaId })}
         />

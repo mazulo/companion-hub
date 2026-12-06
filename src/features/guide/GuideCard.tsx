@@ -1,76 +1,81 @@
 import type { ReactNode } from "react";
-import { useLocale } from "../i18n/LocaleProvider.tsx";
-import type { Card } from "../types/guide.schema.ts";
+import { toggleCard, toggleSubtask } from "@/core/progress/actions.ts";
+import { useProgress, useProgressStore } from "@/hooks/ProgressStoreContext.tsx";
+import { useLocale } from "@/i18n/LocaleProvider.tsx";
+import type { Card as GuideCardData } from "@/types/guide.schema.ts";
+import { Badge } from "@/ui/Badge.tsx";
+import { Button } from "@/ui/Button.tsx";
+import { Card } from "@/ui/Card.tsx";
+import { cn } from "@/ui/cn.ts";
+import { AlertIcon, ChevronDownIcon, MapIcon } from "@/ui/icons.tsx";
 
 type Props = {
-  card: Card;
-  done: boolean;
-  subtasksDone: Record<string, boolean>;
+  card: GuideCardData;
   open: boolean;
   highlighted: boolean;
   mapAreaName?: string | undefined;
   onToggleOpen: () => void;
-  onToggleDone: () => void;
-  onToggleSubtask: (subtaskId: string) => void;
   onOpenMap?: (() => void) | undefined;
 };
 
-export function GuideCard(props: Props) {
-  const { card, done, subtasksDone, open, highlighted, mapAreaName } = props;
+export function GuideCard({ card, open, highlighted, mapAreaName, onToggleOpen, onOpenMap }: Props) {
   const { t } = useLocale();
+  const store = useProgressStore();
+  const done = useProgress((s) => !!s.data.cards[card.id]);
+  const subtasksDone = useProgress((s) => s.data.subtasks);
   const drawerId = `drawer-${card.id}`;
   const subtasks = card.subtasks ?? [];
   const subDone = subtasks.filter((s) => subtasksDone[s.id]).length;
   const { whereToGo, steps, tips } = card.details;
 
   return (
-    <article
+    <Card
+      as="article"
       id={`card-${card.id}`}
-      className={`scroll-mt-[calc(var(--header-h,96px)+64px)] rounded-2xl border bg-obsidian-800 transition-colors ${
-        highlighted ? "border-accent" : card.missable && !done ? "border-missable/40" : "border-obsidian-700"
-      } ${done ? "opacity-70" : ""}`}
+      tone={highlighted ? "accent" : card.missable && !done ? "missable" : "default"}
+      className={cn("scroll-mt-[calc(var(--header-h,96px)+64px)] transition-colors", done && "opacity-70")}
     >
       <div className="flex gap-3 p-3">
         <input
           type="checkbox"
           className="mt-0.5 size-6 shrink-0 cursor-pointer accent-emerald-done"
           checked={done}
-          onChange={props.onToggleDone}
-          aria-label={t.markDone(card.title)}
+          onChange={() => store.update((d) => toggleCard(d, card.id))}
+          aria-label={t.guide.markDone(card.title)}
         />
         <button
           type="button"
-          className="min-w-0 flex-1 text-left"
-          onClick={props.onToggleOpen}
+          className="min-w-0 flex-1 cursor-pointer text-left"
+          onClick={onToggleOpen}
           aria-expanded={open}
           aria-controls={drawerId}
         >
           <span className="flex flex-wrap items-center gap-1.5">
-            <span className={`font-semibold ${done ? "text-gray-400 line-through" : ""}`}>{card.title}</span>
-            <span className="rounded bg-obsidian-700 px-1.5 py-0.5 text-[11px] text-gray-300">{card.areaLabel}</span>
+            <span className={cn("font-semibold", done && "text-gray-400 line-through")}>{card.title}</span>
+            <Badge className="text-[11px]">{card.areaLabel}</Badge>
             {card.missable && (
-              <span className="rounded bg-missable/15 px-1.5 py-0.5 text-[11px] font-medium text-missable">
-                ⚠️ {t.missable}
-              </span>
+              <Badge tone="missable" className="text-[11px]">
+                <AlertIcon className="size-3" />
+                {t.guide.missable}
+              </Badge>
             )}
             {card.needsVerification && (
-              <span className="rounded bg-obsidian-600 px-1.5 py-0.5 text-[11px] text-gray-300">
-                {t.needsVerification}
-              </span>
+              <Badge tone="muted" className="text-[11px]">
+                {t.guide.needsVerification}
+              </Badge>
             )}
           </span>
           <span className="mt-1 block truncate text-sm text-gray-400">{card.summary}</span>
           <span className="mt-2 flex items-center gap-2 text-xs">
             {subtasks.length > 0 && (
-              <span
-                className={`rounded-full px-2 py-0.5 tabular-nums ${
-                  subDone === subtasks.length ? "bg-emerald-done/20 text-emerald-done" : "bg-obsidian-700 text-gray-300"
-                }`}
-              >
+              <Badge pill tone={subDone === subtasks.length ? "done" : "neutral"}>
                 {subDone}/{subtasks.length}
-              </span>
+              </Badge>
             )}
-            <span className="ml-auto text-accent">{open ? `▴ ${t.hideDetails}` : `▾ ${t.details}`}</span>
+            <span className="ml-auto inline-flex items-center gap-1 text-accent">
+              <ChevronDownIcon className={cn("size-3.5 transition-transform", open && "rotate-180")} />
+              {open ? t.guide.hideDetails : t.guide.details}
+            </span>
           </span>
         </button>
       </div>
@@ -79,15 +84,18 @@ export function GuideCard(props: Props) {
         <div>
           <div className="space-y-4 border-t border-obsidian-700 px-4 pb-4 pt-3 text-sm" inert={!open}>
             {card.missable && card.missableWarning && (
-              <p className="rounded-lg bg-missable/10 p-3 text-missable">⚠️ {card.missableWarning}</p>
+              <p className="flex items-start gap-2 rounded-lg bg-missable/10 p-3 text-missable">
+                <AlertIcon className="mt-0.5 shrink-0" />
+                <span>{card.missableWarning}</span>
+              </p>
             )}
             {whereToGo && (
-              <DetailBlock title={`📍 ${t.whereToGo}`}>
+              <DetailBlock title={t.guide.whereToGo}>
                 <p className="text-gray-200">{whereToGo}</p>
               </DetailBlock>
             )}
             {steps && steps.length > 0 && (
-              <DetailBlock title={`👣 ${t.steps}`}>
+              <DetailBlock title={t.guide.steps}>
                 <ol className="list-decimal space-y-1 pl-5 text-gray-200">
                   {steps.map((step) => (
                     <li key={step}>{step}</li>
@@ -96,7 +104,7 @@ export function GuideCard(props: Props) {
               </DetailBlock>
             )}
             {tips && tips.length > 0 && (
-              <DetailBlock title={`💡 ${t.tips}`}>
+              <DetailBlock title={t.guide.tips}>
                 <ul className="list-disc space-y-1 pl-5 text-gray-200">
                   {tips.map((tip) => (
                     <li key={tip}>{tip}</li>
@@ -105,7 +113,7 @@ export function GuideCard(props: Props) {
               </DetailBlock>
             )}
             {subtasks.length > 0 && (
-              <DetailBlock title={`☑️ ${t.subtasks}`}>
+              <DetailBlock title={t.guide.subtasks}>
                 <ul className="space-y-1">
                   {subtasks.map((sub) => (
                     <li key={sub.id}>
@@ -114,7 +122,7 @@ export function GuideCard(props: Props) {
                           type="checkbox"
                           className="size-5 shrink-0 accent-emerald-done"
                           checked={!!subtasksDone[sub.id]}
-                          onChange={() => props.onToggleSubtask(sub.id)}
+                          onChange={() => store.update((d) => toggleSubtask(d, card, sub.id))}
                           aria-label={sub.label}
                         />
                         <span className={subtasksDone[sub.id] ? "text-gray-400 line-through" : "text-gray-200"}>
@@ -127,19 +135,16 @@ export function GuideCard(props: Props) {
                 </ul>
               </DetailBlock>
             )}
-            {props.onOpenMap && mapAreaName && (
-              <button
-                type="button"
-                className="min-h-11 w-full rounded-lg bg-obsidian-700 px-3 font-medium text-accent hover:bg-obsidian-600"
-                onClick={props.onOpenMap}
-              >
-                🗺️ {t.viewMap(mapAreaName)}
-              </button>
+            {onOpenMap && mapAreaName && (
+              <Button variant="secondary" className="w-full text-accent" onClick={onOpenMap}>
+                <MapIcon />
+                {t.guide.viewMap(mapAreaName)}
+              </Button>
             )}
           </div>
         </div>
       </div>
-    </article>
+    </Card>
   );
 }
 
