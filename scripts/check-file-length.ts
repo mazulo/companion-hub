@@ -3,11 +3,8 @@ import { join, relative, resolve } from "node:path";
 
 const MAX_LINES = 200;
 
-// Files over the limit when the rule was introduced. Each may only shrink.
-// Delete an entry once its file is back under MAX_LINES.
-const RATCHET: Record<string, number> = {
-  "scripts/fetch-maps.ts": 221,
-};
+// Files over the limit when the rule was introduced. Empty once every source file is under MAX_LINES.
+const RATCHET: Record<string, number> = {};
 
 const root = resolve(import.meta.dir, "..");
 
