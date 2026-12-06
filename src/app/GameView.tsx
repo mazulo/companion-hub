@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { AtlasTab } from "@/components/AtlasTab.tsx";
 import { GuideTab } from "@/components/GuideTab.tsx";
 import { TrackersTab } from "@/components/TrackersTab.tsx";
 import type { Route, Tab } from "@/core/routes.ts";
+import { AtlasTab } from "@/features/atlas/AtlasTab.tsx";
 import { SyncDialog } from "@/features/sync/SyncDialog.tsx";
 import { ProgressStoreProvider } from "@/hooks/ProgressStoreContext.tsx";
 import { useGameProgress } from "@/hooks/useGameProgress.ts";

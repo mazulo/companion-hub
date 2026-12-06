@@ -6,7 +6,6 @@ const MAX_LINES = 200;
 // Files over the limit when the rule was introduced. Each may only shrink.
 // Delete an entry once its file is back under MAX_LINES.
 const RATCHET: Record<string, number> = {
-  "src/components/MapViewerModal.tsx": 266,
   "src/components/GuideTab.tsx": 202,
   "scripts/fetch-maps.ts": 221,
 };
