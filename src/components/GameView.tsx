@@ -6,6 +6,7 @@ import type { Route, Tab } from "../lib/router.ts";
 import { accentStyle } from "../lib/theme.ts";
 import type { Guide } from "../types/guide.schema.ts";
 import { AppHeader } from "./AppHeader.tsx";
+import { AtlasTab } from "./AtlasTab.tsx";
 import { GuideTab } from "./GuideTab.tsx";
 import { SyncJsonModal } from "./SyncJsonModal.tsx";
 import { TabBar } from "./TabBar.tsx";
@@ -84,7 +85,7 @@ function LoadedGame({ guide, route, navigate }: Props & { guide: Guide }) {
       {route.tab === "trackers" && (
         <TrackersTab guide={guide} game={game} onGoToCard={(cardId) => go("guide", { card: cardId })} />
       )}
-      {route.tab === "atlas" && <p className="p-6 pb-24 text-center text-gray-400">{t.comingSoon}</p>}
+      {route.tab === "atlas" && <AtlasTab key={route.area ?? "atlas"} guide={guide} focusAreaId={route.area} />}
       <TabBar active={route.tab} onChange={(tab) => go(tab)} />
       <SyncJsonModal guide={guide} game={game} open={syncOpen} onClose={() => setSyncOpen(false)} />
     </div>
