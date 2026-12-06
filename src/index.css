@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian-950: #0b0c0f;
+  --color-obsidian-900: #0f1115;
+  --color-obsidian-800: #171a20;
+  --color-obsidian-700: #22262e;
+  --color-obsidian-600: #2f3540;
+  --color-amber-accent: #f2b544;
+  --color-emerald-done: #34c38f;
+  --color-missable: #f07a7a;
+}
+
+html,
+body,
+#root {
+  min-height: 100dvh;
+}
+
+body {
+  margin: 0;
+  background: var(--color-obsidian-900);
+  color: #e6e8ec;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
