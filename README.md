@@ -144,6 +144,8 @@ Offline mode and the home screen icon need HTTPS, so deploy it first. It's free.
 
 Every new guide you generate and push shows up on your phone after the next deploy. The app offers an **Update** button instead of swapping under you mid-game.
 
+For step-by-step instructions on one-click buttons, CLI deploys from a local branch and custom domains on Vercel, Netlify and Cloudflare Workers, see the [deployment guide](docs/DEPLOY.md).
+
 ## Under the hood
 
 - **Guides are data.** One JSON file per game and language, checked by a single Zod schema shared by the app and the CLI. Schema: [`src/types/guide.schema.ts`](src/types/guide.schema.ts). Full example: [`example-demo.en.json`](src/data/games/example-demo.en.json).

@@ -144,6 +144,8 @@ O modo offline e o ícone na tela de início precisam de HTTPS, então faz o dep
 
 Cada guia novo que você gera e sobe aparece no celular depois do próximo deploy. O app mostra um botão **Atualizar** em vez de trocar tudo no meio da sua partida.
 
+Para o passo a passo de botões de 1 clique, deploy por CLI de uma branch local e domínio personalizado na Vercel, Netlify e Cloudflare Workers, veja o [guia de deploy](docs/DEPLOY.pt-BR.md).
+
 ## Por dentro
 
 - **Guias são dados.** Um arquivo JSON por jogo e idioma, validado por um único schema Zod usado pelo app e pela linha de comando. Schema: [`src/types/guide.schema.ts`](src/types/guide.schema.ts). Exemplo completo: [`example-demo.pt-BR.json`](src/data/games/example-demo.pt-BR.json).
