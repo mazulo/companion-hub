@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { GuideMeta } from "../types/guide.schema.ts";
+import type { GuideMeta } from "@/types/guide.schema.ts";
 
 const ACCENTS: Record<NonNullable<GuideMeta["themeAccent"]>, string> = {
   amber: "#f2b544",

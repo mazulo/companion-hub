@@ -1,5 +1,6 @@
 import { useRegisterSW } from "virtual:pwa-register/react";
-import { useLocale } from "../i18n/LocaleProvider.tsx";
+import { useLocale } from "@/i18n/LocaleProvider.tsx";
+import { Button } from "@/ui/Button.tsx";
 
 /** Registers the service worker and asks before swapping to a new version mid-session. */
 export function UpdatePrompt() {
@@ -25,17 +26,13 @@ export function UpdatePrompt() {
     >
       <p className="flex-1">{needRefresh ? t.updateReady : t.offlineReady}</p>
       {needRefresh && (
-        <button
-          type="button"
-          className="min-h-11 rounded-lg bg-accent px-3 font-semibold text-obsidian-950"
-          onClick={() => updateServiceWorker(true)}
-        >
+        <Button variant="primary" onClick={() => updateServiceWorker(true)}>
           {t.updateNow}
-        </button>
+        </Button>
       )}
-      <button type="button" className="min-h-11 rounded-lg px-3 text-gray-300 hover:bg-obsidian-700" onClick={dismiss}>
+      <Button variant="ghost" className="text-gray-300 hover:bg-obsidian-700" onClick={dismiss}>
         {t.dismiss}
-      </button>
+      </Button>
     </div>
   );
 }
