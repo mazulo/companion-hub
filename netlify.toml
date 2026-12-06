@@ -1,0 +1,6 @@
+# Netlify does not detect the text bun.lock yet, so Bun is pinned through npx.
+[build]
+  command = "npx -y bun@1.3.13 install --frozen-lockfile && npx -y bun@1.3.13 run validate-guides && npx -y bun@1.3.13 run build"
+  publish = "dist"
+
+# Hash routing means only "/" is ever requested as a page. Cache headers live in public/_headers.
