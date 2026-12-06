@@ -8,6 +8,7 @@ import {
   writeProgress,
   type KeyValueStorage,
 } from "../lib/progressStore.ts";
+import { cardTotals } from "../lib/summary.ts";
 import { guideKey, type Card, type Guide } from "../types/guide.schema.ts";
 import type { ProgressData, ProgressEnvelope } from "../types/progress.schema.ts";
 
@@ -91,11 +92,14 @@ export function useGameProgress(guide: Guide, storage: KeyValueStorage | null = 
     setEnvelope(newEnvelope(guide.meta.version));
   }, [key, store, guide.meta.version]);
 
-  const totals = useMemo(() => {
-    const cards = guide.sections.flatMap((s) => s.cards);
-    const done = cards.filter((c) => envelope.data.cards[c.id]).length;
-    return { done, total: cards.length, percent: cards.length ? Math.round((done / cards.length) * 100) : 0 };
-  }, [guide, envelope.data.cards]);
+  /** Re-reads storage, e.g. after an import wrote to it directly. */
+  const reload = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    pending.current = null;
+    setEnvelope(readProgress(guide, key, store));
+  }, [guide, key, store]);
+
+  const totals = useMemo(() => cardTotals(guide, envelope.data), [guide, envelope.data]);
 
   return {
     key,
@@ -103,6 +107,7 @@ export function useGameProgress(guide: Guide, storage: KeyValueStorage | null = 
     totals,
     saveFailed,
     reset,
+    reload,
     flush,
     toggleCard: (cardId: string) => update((d) => actions.toggleCard(d, cardId)),
     toggleSubtask: (card: Card, subtaskId: string) => update((d) => actions.toggleSubtask(d, card, subtaskId)),
