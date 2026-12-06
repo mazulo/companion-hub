@@ -64,9 +64,24 @@ The missables radar is built from the cards automatically. Never add it as a tra
 - `connections` list neighbor area names per direction, using the same direction style as the guide.
 - An area without a map image still needs highlights and connections. Text alone has to be enough to navigate.
 
+## Checkpoints
+
+Checkpoints let a player who is already hours in mark everything up to where they are in one step.
+
+- 5 to 15 per guide, at milestones a player remembers: a boss beaten, an ability gained, a region reached, a point of no return crossed.
+- **title:** past tense, in-game names, recognizable on its own. "Beat Mantis Lords", "Got the Mantis Claw".
+- **hint:** optional, one short line that helps the player confirm, like "You can climb walls". Nothing about what comes next.
+- **doneSections** for sections fully covered by then, **doneCards** for cards done outside those sections. List what a typical player has done by that point, not every optional extra.
+- Each checkpoint includes everything from the one before. For games with parallel routes, a checkpoint on another route sets `branch: true`.
+- Missable cards can be listed. The app always asks the player whether they actually did them.
+
+## Optional cards
+
+Set `optional: true` on side content a player may skip without blocking progress: extra chests, side quests, collectibles. "Continue here" in the app skips optional cards so they never pin the player to the past. Missables are never optional; flag them as missable instead.
+
 ## IDs
 
 - IDs are lowercase with hyphens: `c-dash-cloak`, `st-market-key`, `t-mask-shards`.
-- Prefix by type: `s-` sections, `c-` cards, `st-` subtasks, `t-` trackers, `ci-` checklist items. Atlas IDs are the area name in kebab case.
+- Prefix by type: `s-` sections, `c-` cards, `st-` subtasks, `t-` trackers, `ci-` checklist items, `cp-` checkpoints. Atlas IDs are the area name in kebab case.
 - Never rename, reuse or recycle an ID once a guide is published. Saved progress is keyed by ID.
 - A second language for the same game reuses the same IDs for the same content.
