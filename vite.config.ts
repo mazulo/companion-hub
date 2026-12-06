@@ -16,5 +16,12 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts", "vite/**/*.test.ts"],
+    coverage: {
+      provider: "v8",
+      // Pure logic carries the app's correctness, so it holds the bar. UI is covered by e2e.
+      include: ["src/core/**/*.ts"],
+      exclude: ["**/*.test.ts"],
+      thresholds: { lines: 90 },
+    },
   },
 });
