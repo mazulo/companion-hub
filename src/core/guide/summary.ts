@@ -20,9 +20,9 @@ export function cardTotals(guide: Guide, progress: ProgressData) {
 export function buildSummary(guide: Guide, progress: ProgressData, t: Strings): string {
   const { done, total, percent } = cardTotals(guide, progress);
   const pending = missableCards(guide).filter(({ card }) => !progress.cards[card.id]);
-  const lines = [t.summaryLine(guide.meta.title, guide.meta.language, done, total, percent)];
+  const lines = [t.sync.summaryLine(guide.meta.title, guide.meta.language, done, total, percent)];
   if (pending.length) {
-    lines.push(t.summaryMissables(pending.length));
+    lines.push(t.sync.summaryMissables(pending.length));
     for (const { card } of pending) lines.push(`- ${card.title}`);
   }
   return lines.join("\n");

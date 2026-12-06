@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { AtlasTab } from "@/components/AtlasTab.tsx";
 import { GuideTab } from "@/components/GuideTab.tsx";
-import { SyncJsonModal } from "@/components/SyncJsonModal.tsx";
 import { TrackersTab } from "@/components/TrackersTab.tsx";
 import type { Route, Tab } from "@/core/routes.ts";
+import { SyncDialog } from "@/features/sync/SyncDialog.tsx";
+import { ProgressStoreProvider } from "@/hooks/ProgressStoreContext.tsx";
 import { useGameProgress } from "@/hooks/useGameProgress.ts";
 import { useLocale } from "@/i18n/LocaleProvider.tsx";
 import type { Guide } from "@/types/guide.schema.ts";
 import { Button } from "@/ui/Button.tsx";
 import { AppHeader } from "./AppHeader.tsx";
-import { ProgressStoreProvider } from "./ProgressStoreContext.tsx";
 import { TabBar } from "./TabBar.tsx";
 import { accentStyle } from "./theme.ts";
 import { useGuide } from "./useGuide.ts";
@@ -79,7 +79,7 @@ function LoadedGame({ guide, route, navigate }: Props & { guide: Guide }) {
       )}
       {route.tab === "atlas" && <AtlasTab key={route.area ?? "atlas"} guide={guide} focusAreaId={route.area} />}
       <TabBar active={route.tab} onChange={(tab) => go(tab)} />
-      <SyncJsonModal guide={guide} game={game} open={syncOpen} onClose={() => setSyncOpen(false)} />
+      <SyncDialog open={syncOpen} onClose={() => setSyncOpen(false)} />
     </div>
   );
 }

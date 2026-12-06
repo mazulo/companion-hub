@@ -1,9 +1,9 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { cardTotals } from "@/core/guide/summary.ts";
+import { useProgress, useProgressStore } from "@/hooks/ProgressStoreContext.tsx";
 import { useLocale } from "@/i18n/LocaleProvider.tsx";
 import { Button } from "@/ui/Button.tsx";
 import { ArrowLeftIcon, SyncIcon } from "@/ui/icons.tsx";
-import { useProgress, useProgressStore } from "./ProgressStoreContext.tsx";
 
 type Props = {
   onSwitchGame: () => void;
