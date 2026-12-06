@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { extractJson } from "@/core/extractJson.ts";
 import { buildSummary } from "@/core/guide/summary.ts";
+import { appStorage } from "@/core/progress/repository.ts";
 import { applyImport, buildExport } from "@/core/progress/transfer.ts";
 import { guideMetas } from "../data/games/index.ts";
 import type { GameProgress } from "../hooks/useGameProgress.ts";
@@ -76,7 +77,7 @@ function ExportSection({ guide, game }: { guide: Guide; game: GameProgress }) {
   const json = () => {
     game.flush();
     const keys = scope === "current" ? [game.key] : allKeys();
-    return JSON.stringify(buildExport(keys, localStorage), null, 2);
+    return JSON.stringify(buildExport(keys, appStorage()), null, 2);
   };
 
   const copy = async (text: string) => {
@@ -160,7 +161,7 @@ function ImportSection({ game }: { game: GameProgress }) {
   const confirm = () => {
     if (!parsed) return;
     game.flush();
-    const result = applyImport(parsed, known, localStorage);
+    const result = applyImport(parsed, known, appStorage());
     game.reload();
     setParsed(null);
     setText("");
