@@ -6,9 +6,13 @@
   --color-obsidian-800: #171a20;
   --color-obsidian-700: #22262e;
   --color-obsidian-600: #2f3540;
-  --color-amber-accent: #f2b544;
+  --color-accent: #f2b544;
   --color-emerald-done: #34c38f;
   --color-missable: #f07a7a;
+}
+
+html {
+  color-scheme: dark;
 }
 
 html,
@@ -25,6 +29,26 @@ body {
   -webkit-tap-highlight-color: transparent;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Expanding drawer: animates height from 0 to auto via grid rows. */
+.drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms ease;
+}
+.drawer[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.drawer > * {
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
