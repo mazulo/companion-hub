@@ -8,6 +8,10 @@
 
 English · [Português](README.pt-BR.md)
 
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmazulo%2Fcompanion-hub&project-name=companion-hub&repository-name=companion-hub)
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/mazulo/companion-hub)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/mazulo/companion-hub)
+
 <img src="docs/images/en/hero.webp" alt="A generated guide open on a phone: Guide, Trackers and Atlas tabs" width="900" />
 
 </div>
@@ -50,7 +54,7 @@ flowchart LR
 You need [Bun](https://bun.sh) 1.3 or newer and an AI coding agent.
 
 ```bash
-git clone <your-fork-url> companion-hub
+git clone https://github.com/mazulo/companion-hub.git companion-hub
 cd companion-hub
 bun install
 ```
@@ -120,8 +124,8 @@ Claude Code is the one tested end to end today. Broader support is planned for t
 
 Offline mode and the home screen icon need HTTPS, so deploy it first. It's free.
 
-1. Push the repo to GitHub.
-2. In Vercel, choose **Add New Project**, import the repo and deploy with the defaults. `vercel.json` already sets Bun, validates every guide before building and adds the cache headers.
+1. Click one of the deploy buttons at the top. Each one copies the repo to your GitHub account and deploys it. Vercel is the main target; Netlify and Cloudflare work from `netlify.toml` and `wrangler.jsonc`.
+2. Every build validates the guides first, and the right cache headers are already configured for all three.
 3. **iPhone:** open the site in Safari, tap Share, then **Add to Home Screen**. **Android:** open it in Chrome and tap **Install app**.
 
 Every new guide you generate and push shows up on your phone after the next deploy. The app offers an **Update** button instead of swapping under you mid-game.

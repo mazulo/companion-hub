@@ -8,6 +8,10 @@
 
 [English](README.md) · Português
 
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmazulo%2Fcompanion-hub&project-name=companion-hub&repository-name=companion-hub)
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/mazulo/companion-hub)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/mazulo/companion-hub)
+
 <img src="docs/images/pt-BR/hero.webp" alt="Um guia gerado aberto no celular: abas Guia, Trackers e Atlas" width="900" />
 
 </div>
@@ -50,7 +54,7 @@ flowchart LR
 Você precisa do [Bun](https://bun.sh) 1.3 ou mais novo e de um agente de IA pra código.
 
 ```bash
-git clone <url-do-seu-fork> companion-hub
+git clone https://github.com/mazulo/companion-hub.git companion-hub
 cd companion-hub
 bun install
 ```
@@ -120,8 +124,8 @@ Hoje o Claude Code é o testado de ponta a ponta. O suporte aos outros está pla
 
 O modo offline e o ícone na tela de início precisam de HTTPS, então faz o deploy primeiro. É de graça.
 
-1. Sobe o repositório pro GitHub.
-2. Na Vercel, escolhe **Add New Project**, importa o repositório e faz o deploy com as configurações padrão. O `vercel.json` já configura o Bun, valida todos os guias antes do build e coloca os headers de cache.
+1. Clica num dos botões de deploy lá no topo. Cada um copia o repositório pra sua conta do GitHub e faz o deploy. A Vercel é o alvo principal; Netlify e Cloudflare funcionam pelo `netlify.toml` e pelo `wrangler.jsonc`.
+2. Todo build valida os guias antes, e os headers de cache certos já estão configurados nos três.
 3. **iPhone:** abre o site no Safari, toca em Compartilhar e depois em **Adicionar à Tela de Início**. **Android:** abre no Chrome e toca em **Instalar app**.
 
 Cada guia novo que você gera e sobe aparece no celular depois do próximo deploy. O app mostra um botão **Atualizar** em vez de trocar tudo no meio da sua partida.
