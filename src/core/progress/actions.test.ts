@@ -16,7 +16,7 @@ describe("progress actions", () => {
 
   it("merges UI preferences without touching the rest", () => {
     const data = setUi(emptyProgress(), { hideCompleted: true });
-    expect(data.ui).toEqual({ hideCompleted: true, onlyMissables: false });
+    expect(data.ui).toEqual({ hideCompleted: true, onlyMissables: false, onboarded: false });
     expect(setUi(data, { activeSection: "s2-descent" }).ui.hideCompleted).toBe(true);
   });
 

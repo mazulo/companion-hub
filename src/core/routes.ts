@@ -1,7 +1,9 @@
 export const TABS = ["guide", "trackers", "atlas"] as const;
 export type Tab = (typeof TABS)[number];
 
-export type Route = { name: "home" } | { name: "game"; key: string; tab: Tab; card?: string; area?: string };
+export type Route =
+  | { name: "home" }
+  | { name: "game"; key: string; tab: Tab; card?: string; area?: string; resume?: string };
 
 /** Parses hashes like `#/g/example-demo.pt-BR/guide?card=c-x`. Anything unknown goes home. */
 export function parseHash(hash: string): Route {
@@ -15,8 +17,10 @@ export function parseHash(hash: string): Route {
   const route: Route = { name: "game", key: parts[1], tab };
   const card = params.get("card");
   const area = params.get("area");
+  const resume = params.get("resume");
   if (card) route.card = card;
   if (area) route.area = area;
+  if (resume) route.resume = resume;
   return route;
 }
 
@@ -25,6 +29,7 @@ export function formatHash(route: Route): string {
   const params = new URLSearchParams();
   if (route.card) params.set("card", route.card);
   if (route.area) params.set("area", route.area);
+  if (route.resume) params.set("resume", route.resume);
   const query = params.toString();
   return `#/g/${encodeURIComponent(route.key)}/${route.tab}${query ? `?${query}` : ""}`;
 }

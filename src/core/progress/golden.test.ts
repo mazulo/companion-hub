@@ -11,6 +11,8 @@ import { applyImport, buildExport } from "./transfer.ts";
 const guide = guideSchema.parse({ ...demo, meta: { ...demo.meta, version: "1.0.0" } });
 const key = "example-demo.pt-BR";
 const raw = JSON.stringify(savedV1);
+// Additive ui.onboarded defaults to false when loading pre-R9 v1 saves.
+const expectedV1 = { ...savedV1, data: { ...savedV1.data, ui: { ...savedV1.data.ui, onboarded: false } } };
 
 function memory(seed?: string): KeyValueStorage & { map: Map<string, string> } {
   const map = new Map<string, string>();
@@ -28,28 +30,28 @@ describe("saved progress v1, golden", () => {
     expect(storageKey(key)).toBe("companion_hub:v1:progress:example-demo.pt-BR");
   });
 
-  it("loads exactly as saved when the guide version matches", () => {
-    expect(readProgress(guide, key, memory(raw))).toEqual(savedV1);
+  it("loads saved v1 data and fills additive defaults", () => {
+    expect(readProgress(guide, key, memory(raw))).toEqual(expectedV1);
   });
 
-  it("exports the saved envelope unchanged", () => {
+  it("exports the saved envelope with additive defaults", () => {
     const file = buildExport([key], memory(raw));
     expect(file.app).toBe("companion-hub");
     expect(file.schemaVersion).toBe(1);
-    expect(file.games[key]).toEqual(savedV1);
+    expect(file.games[key]).toEqual(expectedV1);
   });
 
   it("round-trips through export and import", () => {
     const exported = JSON.parse(JSON.stringify(buildExport([key], memory(raw))));
     const target = memory();
     applyImport(exportFileSchema.parse(exported), new Set([key]), target);
-    expect(JSON.parse(target.map.get(storageKey(key)) ?? "null")).toEqual(savedV1);
+    expect(JSON.parse(target.map.get(storageKey(key)) ?? "null")).toEqual(expectedV1);
   });
 
   it("keeps every known ID when the guide version changes", () => {
     const older = JSON.stringify({ ...savedV1, guideVersion: "0.9.0" });
     const loaded = readProgress(guide, key, memory(older));
     expect(loaded.guideVersion).toBe("1.0.0");
-    expect(loaded.data).toEqual(savedV1.data);
+    expect(loaded.data).toEqual(expectedV1.data);
   });
 });

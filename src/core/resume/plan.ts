@@ -54,3 +54,13 @@ export function applyResume(
   }
   return { ...data, cards: doneCards, subtasks: doneSubtasks };
 }
+
+/** True once the player has ticked any card, subtask, counter or checklist item. */
+export function hasAnyProgress(data: ProgressData): boolean {
+  return (
+    Object.values(data.cards).some(Boolean) ||
+    Object.values(data.subtasks).some(Boolean) ||
+    Object.values(data.counters).some((count) => count > 0) ||
+    Object.values(data.checklist).some(Boolean)
+  );
+}

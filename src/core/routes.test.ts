@@ -13,10 +13,11 @@ describe("router", () => {
     expect(parseHash("#/g/example-demo.pt-BR/bogus")).toMatchObject({ tab: "guide" });
   });
 
-  it("round-trips card and area params", () => {
+  it("round-trips card, area and resume params", () => {
     const routes: Route[] = [
       { name: "home" },
       { name: "game", key: "example-demo.en", tab: "guide", card: "c-elevator" },
+      { name: "game", key: "example-demo.en", tab: "guide", resume: "CH1_example-demo.en_cp-got-dash" },
       { name: "game", key: "example-demo.en", tab: "atlas", area: "ember-halls" },
       { name: "game", key: "example-demo.en", tab: "trackers" },
     ];

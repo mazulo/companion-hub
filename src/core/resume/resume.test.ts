@@ -4,7 +4,7 @@ import { guideSchema } from "@/types/guide.schema.ts";
 import { emptyProgress } from "@/types/progress.schema.ts";
 import { decodeResumeCode, encodeResumeCode, resolveResumeCode } from "./code.ts";
 import { continueTarget } from "./continue.ts";
-import { applyResume, planResume } from "./plan.ts";
+import { applyResume, hasAnyProgress, planResume } from "./plan.ts";
 
 const guide = guideSchema.parse(demo);
 const checkpoint = (id: string) => guide.checkpoints.find((c) => c.id === id)!;
@@ -86,18 +86,24 @@ describe("continueTarget", () => {
   it("starts from the last used section and skips optional cards", () => {
     const data = {
       ...emptyProgress(),
-      ui: { hideCompleted: false, onlyMissables: false, activeSection: "s2-descent" },
+      ui: { ...emptyProgress().ui, activeSection: "s2-descent" },
     };
     expect(continueTarget(guide, data)?.card.id).toBe("c-elevator");
   });
 
   it("wraps to earlier sections, then returns null when everything required is done", () => {
     const allButFirst = { ...emptyProgress(), cards: { "c-elevator": true, "c-relic-hunter": true } };
-    const data = { ...allButFirst, ui: { hideCompleted: false, onlyMissables: false, activeSection: "s2-descent" } };
+    const data = { ...allButFirst, ui: { ...emptyProgress().ui, activeSection: "s2-descent" } };
     expect(continueTarget(guide, data)?.card.id).toBe("c-first-bench");
 
     const ids = guide.sections.flatMap((s) => s.cards.filter((c) => !c.optional).map((c) => c.id));
     const done = { ...emptyProgress(), cards: Object.fromEntries(ids.map((id) => [id, true])) };
     expect(continueTarget(guide, done)).toBeNull();
+  });
+
+  it("detects whether a profile has any saved progress", () => {
+    expect(hasAnyProgress(emptyProgress())).toBe(false);
+    expect(hasAnyProgress({ ...emptyProgress(), cards: { "c-first-bench": true } })).toBe(true);
+    expect(hasAnyProgress({ ...emptyProgress(), counters: { "t-mask-shards": 1 } })).toBe(true);
   });
 });

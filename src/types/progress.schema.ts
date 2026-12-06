@@ -15,8 +15,9 @@ export const progressDataSchema = z.object({
       hideCompleted: z.boolean().default(false),
       onlyMissables: z.boolean().default(false),
       activeSection: z.string().optional(),
+      onboarded: z.boolean().default(false),
     })
-    .default({ hideCompleted: false, onlyMissables: false }),
+    .default({ hideCompleted: false, onlyMissables: false, onboarded: false }),
 });
 
 export const progressEnvelopeSchema = z.object({
