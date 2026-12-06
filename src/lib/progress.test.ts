@@ -7,11 +7,11 @@ import { setCounter, toggleSubtask } from "./progressActions.ts";
 import {
   applyImport,
   buildExport,
+  type KeyValueStorage,
   newEnvelope,
   readProgress,
   storageKey,
   writeProgress,
-  type KeyValueStorage,
 } from "./progressStore.ts";
 
 const guide = guideSchema.parse(demo);

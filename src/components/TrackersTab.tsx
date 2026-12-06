@@ -21,6 +21,8 @@ export function TrackersTab({ guide, game, onGoToCard }: Props) {
             return <Checklist key={tracker.id} tracker={tracker} game={game} />;
           case "notes":
             return <Notes key={tracker.id} tracker={tracker} />;
+          default:
+            return null;
         }
       })}
     </div>
@@ -57,7 +59,9 @@ function MissablesRadar({ guide, game, onGoToCard }: Props) {
   const items = missableCards(guide);
   const pending = items.filter(({ card }) => !game.progress.cards[card.id]).length;
   // Pending first, so what still needs action sits on top.
-  const sorted = [...items].sort((a, b) => Number(!!game.progress.cards[a.card.id]) - Number(!!game.progress.cards[b.card.id]));
+  const sorted = [...items].sort(
+    (a, b) => Number(!!game.progress.cards[a.card.id]) - Number(!!game.progress.cards[b.card.id]),
+  );
 
   return (
     <section className="rounded-2xl border border-missable/40 bg-missable/5 p-4">
@@ -77,12 +81,15 @@ function MissablesRadar({ guide, game, onGoToCard }: Props) {
                 role="img"
               />
               <div className="min-w-0 flex-1">
-                <p className={`truncate text-sm font-medium ${done ? "text-gray-400 line-through" : ""}`}>{card.title}</p>
+                <p className={`truncate text-sm font-medium ${done ? "text-gray-400 line-through" : ""}`}>
+                  {card.title}
+                </p>
                 <p className="truncate text-xs text-gray-500">
                   {sectionTitle} · {card.areaLabel}
                 </p>
               </div>
               <button
+                type="button"
                 className="min-h-11 shrink-0 rounded-lg bg-obsidian-700 px-3 text-sm text-accent hover:bg-obsidian-600"
                 onClick={() => onGoToCard(card.id)}
               >
@@ -106,6 +113,7 @@ function Counter({ tracker, game }: { tracker: CounterTracker; game: GameProgres
       {tracker.description && <p className="text-sm text-gray-400">{tracker.description}</p>}
       <div className="mt-3 flex items-center justify-center gap-6">
         <button
+          type="button"
           className="size-12 rounded-full bg-obsidian-700 text-2xl hover:bg-obsidian-600 disabled:opacity-40"
           onClick={() => set(value - 1)}
           disabled={value === 0}
@@ -118,6 +126,7 @@ function Counter({ tracker, game }: { tracker: CounterTracker; game: GameProgres
           <span className="text-lg text-gray-500">/{tracker.target}</span>
         </output>
         <button
+          type="button"
           className="size-12 rounded-full bg-obsidian-700 text-2xl hover:bg-obsidian-600"
           onClick={() => set(value + 1)}
           aria-label={t.increase(tracker.title)}
@@ -167,8 +176,8 @@ function Notes({ tracker }: { tracker: NotesTracker }) {
     <Panel title={tracker.title}>
       {tracker.description && <p className="mb-2 text-sm text-gray-400">{tracker.description}</p>}
       <ul className="space-y-2">
-        {tracker.entries.map((entry, i) => (
-          <li key={i} className="rounded-lg bg-obsidian-700/60 p-3">
+        {tracker.entries.map((entry) => (
+          <li key={entry.title} className="rounded-lg bg-obsidian-700/60 p-3">
             <p className="text-sm font-medium text-accent">{entry.title}</p>
             <p className="text-sm text-gray-200">{entry.body}</p>
           </li>

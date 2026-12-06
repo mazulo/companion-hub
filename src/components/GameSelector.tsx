@@ -48,6 +48,7 @@ export function GameSelector({ onOpen }: { onOpen: (key: string) => void }) {
               <div className="mt-1 flex flex-wrap gap-2">
                 {metas.map((m) => (
                   <button
+                    type="button"
                     key={m.language}
                     className="min-h-11 rounded-lg bg-obsidian-700 px-4 font-medium hover:bg-obsidian-600"
                     onClick={() => onOpen(guideKey(m))}

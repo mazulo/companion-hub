@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Companion Hub</title>
   <rect width="512" height="512" rx="112" fill="#0f1115"/>
   <rect x="96" y="128" width="320" height="256" rx="28" fill="none" stroke="#f2b544" stroke-width="24"/>
   <path d="M96 216h320M216 128v256" stroke="#f2b544" stroke-width="16" opacity="0.45"/>

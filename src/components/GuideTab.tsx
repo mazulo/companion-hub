@@ -29,6 +29,7 @@ export function GuideTab({ guide, game, focusCardId, onOpenMap }: Props) {
   const filtering = query !== "" || hideCompleted || onlyMissables;
 
   // Deep link to a card: make sure filters do not hide it, open it and scroll to it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs only when the linked card changes.
   useEffect(() => {
     if (!focusCardId) return;
     setQuery("");
@@ -40,12 +41,14 @@ export function GuideTab({ guide, game, focusCardId, onOpenMap }: Props) {
   }, [focusCardId]);
 
   // Restore the last section the user jumped to, unless a card deep link takes over.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once on mount.
   useEffect(() => {
     if (focusCardId || !progress.ui.activeSection) return;
     document.getElementById(`section-${progress.ui.activeSection}`)?.scrollIntoView({ block: "start" });
   }, []);
 
   // Highlight the pill of the section currently at the top of the screen.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-observe when the rendered sections change.
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -57,7 +60,7 @@ export function GuideTab({ guide, game, focusCardId, onOpenMap }: Props) {
       },
       { rootMargin: "-30% 0px -60% 0px" },
     );
-    document.querySelectorAll("[data-section]").forEach((el) => observer.observe(el));
+    for (const el of document.querySelectorAll("[data-section]")) observer.observe(el);
     return () => observer.disconnect();
   }, [groups]);
 
@@ -84,16 +87,12 @@ export function GuideTab({ guide, game, focusCardId, onOpenMap }: Props) {
   return (
     <div className="pb-24">
       <div className="sticky top-[calc(var(--header-h,96px)-1px)] z-20 border-b border-obsidian-700 bg-obsidian-900/95 backdrop-blur">
-        <div
-          ref={pillsRef}
-          className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-2"
-          role="navigation"
-          aria-label={t.sections}
-        >
+        <nav ref={pillsRef} className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-2" aria-label={t.sections}>
           {[...guide.sections]
             .sort((a, b) => a.order - b.order)
             .map((section) => (
               <button
+                type="button"
                 key={section.id}
                 data-pill={section.id}
                 className={`min-h-9 shrink-0 rounded-full px-3 text-sm whitespace-nowrap ${
@@ -107,7 +106,7 @@ export function GuideTab({ guide, game, focusCardId, onOpenMap }: Props) {
                 {guide.meta.sectionTerm} {section.order}: {section.title}
               </button>
             ))}
-        </div>
+        </nav>
       </div>
 
       <div className="space-y-3 px-4 pt-3">
@@ -138,6 +137,7 @@ export function GuideTab({ guide, game, focusCardId, onOpenMap }: Props) {
           <p>{t.noResults}</p>
           {filtering && (
             <button
+              type="button"
               className="mt-3 min-h-11 rounded-lg bg-obsidian-800 px-4 text-accent"
               onClick={() => {
                 setQuery("");
@@ -188,6 +188,7 @@ export function GuideTab({ guide, game, focusCardId, onOpenMap }: Props) {
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
+      type="button"
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}

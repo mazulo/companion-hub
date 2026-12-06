@@ -179,10 +179,7 @@
       "region": "Superfície",
       "image": "ember-halls.svg",
       "connections": { "left": ["Portão Submerso"] },
-      "highlights": [
-        { "kind": "boss", "label": "Guardião de Brasa" },
-        { "kind": "item", "label": "Capa do Dash" }
-      ]
+      "highlights": [{ "kind": "boss", "label": "Guardião de Brasa" }, { "kind": "item", "label": "Capa do Dash" }]
     },
     {
       "id": "hollow-market",

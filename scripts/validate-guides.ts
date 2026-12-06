@@ -46,9 +46,7 @@ export function validateGuideFile(
       continue;
     }
     if (!mapExists(guide.meta.slug, area.image)) {
-      report.errors.push(
-        `Atlas area "${area.id}" points to missing file public/maps/${guide.meta.slug}/${area.image}`,
-      );
+      report.errors.push(`Atlas area "${area.id}" points to missing file public/maps/${guide.meta.slug}/${area.image}`);
       continue;
     }
     maps += 1;
@@ -72,15 +70,16 @@ export function validateGuideFile(
 function main(): number {
   const root = resolve(import.meta.dir, "..");
   const gamesDir = join(root, "src/data/games");
-  const files = readdirSync(gamesDir).filter((f) => f.endsWith(".json")).sort();
+  const files = readdirSync(gamesDir)
+    .filter((f) => f.endsWith(".json"))
+    .sort();
 
   if (files.length === 0) {
     console.error(`No guide files found in ${gamesDir}`);
     return 1;
   }
 
-  const mapExists = (slug: string, image: string) =>
-    existsSync(join(root, "public/maps", slug, image));
+  const mapExists = (slug: string, image: string) => existsSync(join(root, "public/maps", slug, image));
 
   let failed = 0;
   for (const file of files) {

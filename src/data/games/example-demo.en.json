@@ -179,10 +179,7 @@
       "region": "Surface",
       "image": "ember-halls.svg",
       "connections": { "left": ["Sunken Gate"] },
-      "highlights": [
-        { "kind": "boss", "label": "Ember Warden" },
-        { "kind": "item", "label": "Dash Cloak" }
-      ]
+      "highlights": [{ "kind": "boss", "label": "Ember Warden" }, { "kind": "item", "label": "Dash Cloak" }]
     },
     {
       "id": "hollow-market",

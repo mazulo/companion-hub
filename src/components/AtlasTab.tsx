@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "../i18n/LocaleProvider.tsx";
 import { normalize } from "../lib/filterCards.ts";
-import { mapUrl, type AtlasArea, type Guide } from "../types/guide.schema.ts";
+import { type AtlasArea, type Guide, mapUrl } from "../types/guide.schema.ts";
 import { MapViewerModal } from "./MapViewerModal.tsx";
 
 type Props = { guide: Guide; focusAreaId?: string };
@@ -60,7 +60,9 @@ export function AtlasTab({ guide, focusAreaId }: Props) {
           className="min-h-11 w-full rounded-xl border border-obsidian-700 bg-obsidian-800 px-3 text-base placeholder:text-gray-500 focus:border-accent focus:outline-none"
         />
       )}
-      {guide.atlas.length > 0 && areas.length === 0 && <p className="py-6 text-center text-gray-400">{t.atlasNoResults}</p>}
+      {guide.atlas.length > 0 && areas.length === 0 && (
+        <p className="py-6 text-center text-gray-400">{t.atlasNoResults}</p>
+      )}
 
       {areas.map((area) => {
         const links = directions.filter(([dir]) => area.connections[dir]?.length);
@@ -75,12 +77,11 @@ export function AtlasTab({ guide, focusAreaId }: Props) {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="font-semibold">{area.name}</h2>
-                <p className="text-xs text-gray-500">
-                  {[area.originalName, area.region].filter(Boolean).join(" · ")}
-                </p>
+                <p className="text-xs text-gray-500">{[area.originalName, area.region].filter(Boolean).join(" · ")}</p>
               </div>
               {area.image && (
                 <button
+                  type="button"
                   className="min-h-11 shrink-0 rounded-lg bg-obsidian-700 px-3 text-sm font-medium text-accent hover:bg-obsidian-600"
                   onClick={() => setViewing(area)}
                 >
@@ -93,8 +94,8 @@ export function AtlasTab({ guide, focusAreaId }: Props) {
 
             {area.highlights.length > 0 && (
               <ul className="mt-3 space-y-1 text-sm">
-                {area.highlights.map((h, i) => (
-                  <li key={i} className="flex gap-2">
+                {area.highlights.map((h) => (
+                  <li key={`${h.kind}-${h.label}`} className="flex gap-2">
                     <span aria-hidden>{HIGHLIGHT_ICONS[h.kind]}</span>
                     <span>
                       {h.label}

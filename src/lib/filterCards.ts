@@ -5,7 +5,10 @@ export type CardFilters = { query: string; hideCompleted: boolean; onlyMissables
 
 /** Lowercases and strips accents so "relíquia" matches "reliquia". */
 export function normalize(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 }
 
 function haystack(card: Card): string {

@@ -1,8 +1,6 @@
 import { z } from "zod";
 
-const id = z
-  .string()
-  .regex(/^[a-z0-9][a-z0-9-]*$/, "IDs use lowercase letters, digits and hyphens");
+const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "IDs use lowercase letters, digits and hyphens");
 
 const nonEmpty = z.string().trim().min(1);
 
@@ -82,9 +80,7 @@ export const counterTrackerSchema = z.object({
 export const checklistTrackerSchema = z.object({
   ...trackerBase,
   type: z.literal("checklist"),
-  items: z
-    .array(z.object({ id, label: nonEmpty, hint: z.string().optional() }))
-    .min(1),
+  items: z.array(z.object({ id, label: nonEmpty, hint: z.string().optional() })).min(1),
 });
 
 export const notesTrackerSchema = z.object({

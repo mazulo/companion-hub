@@ -20,6 +20,7 @@ export function TabBar({ active, onChange }: { active: Tab; onChange: (tab: Tab)
           return (
             <li key={tab.id} className="flex-1">
               <button
+                type="button"
                 className={`flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-xs ${
                   current ? "text-accent" : "text-gray-400 hover:text-gray-200"
                 }`}

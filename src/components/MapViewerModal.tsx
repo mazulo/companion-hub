@@ -1,14 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { type PointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocale } from "../i18n/LocaleProvider.tsx";
-import {
-  fitSize,
-  initialView,
-  panBy,
-  toggleZoom,
-  zoomAt,
-  type Box,
-  type View,
-} from "../lib/panZoom.ts";
+import { type Box, fitSize, initialView, panBy, toggleZoom, type View, zoomAt } from "../lib/panZoom.ts";
 
 type Props = { title: string; src: string | null; onClose: () => void };
 
@@ -54,6 +46,7 @@ export function MapViewerModal({ title, src, onClose }: Props) {
     };
   }, [open]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset load state whenever the image source changes.
   useEffect(() => {
     setNatural(null);
     setFailed(false);
@@ -137,7 +130,13 @@ export function MapViewerModal({ title, src, onClose }: Props) {
       const [a, b] = [...pointers.current.values()] as [Point, Point];
       const start = pinch.current;
       const mid = midpoint(a, b);
-      const zoomed = zoomAt(start.view, start.view.scale * (distance(a, b) / start.dist), start.mid.x, start.mid.y, current);
+      const zoomed = zoomAt(
+        start.view,
+        start.view.scale * (distance(a, b) / start.dist),
+        start.mid.x,
+        start.mid.y,
+        current,
+      );
       setView(panBy(zoomed, mid.x - start.mid.x, mid.y - start.mid.y, current));
       return;
     }
@@ -193,7 +192,11 @@ export function MapViewerModal({ title, src, onClose }: Props) {
         <div className="flex h-full flex-col" style={{ paddingTop: "env(safe-area-inset-top)" }}>
           <div className="flex items-center justify-between gap-2 border-b border-obsidian-700 px-3 py-1">
             <h2 className="truncate font-semibold">🗺️ {title}</h2>
-            <button className="min-h-11 shrink-0 rounded-lg px-3 text-accent hover:bg-obsidian-800" onClick={onClose}>
+            <button
+              type="button"
+              className="min-h-11 shrink-0 rounded-lg px-3 text-accent hover:bg-obsidian-800"
+              onClick={onClose}
+            >
               {t.close}
             </button>
           </div>
@@ -232,13 +235,24 @@ export function MapViewerModal({ title, src, onClose }: Props) {
             style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
           >
             <p className="flex-1 text-xs text-gray-500">{t.mapHint}</p>
-            <button className="size-11 rounded-lg bg-obsidian-800 text-xl" onClick={() => zoomButton(1 / 1.5)} aria-label={t.zoomOut}>
+            <button
+              type="button"
+              className="size-11 rounded-lg bg-obsidian-800 text-xl"
+              onClick={() => zoomButton(1 / 1.5)}
+              aria-label={t.zoomOut}
+            >
               −
             </button>
-            <button className="size-11 rounded-lg bg-obsidian-800 text-xl" onClick={() => zoomButton(1.5)} aria-label={t.zoomIn}>
+            <button
+              type="button"
+              className="size-11 rounded-lg bg-obsidian-800 text-xl"
+              onClick={() => zoomButton(1.5)}
+              aria-label={t.zoomIn}
+            >
               +
             </button>
             <button
+              type="button"
               className="min-h-11 rounded-lg bg-obsidian-800 px-3 text-sm"
               onClick={() => box && setView(initialView(box))}
             >

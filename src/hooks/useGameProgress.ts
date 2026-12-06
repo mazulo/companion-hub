@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as actions from "../lib/progressActions.ts";
 import {
   clearProgress,
+  type KeyValueStorage,
   newEnvelope,
   readProgress,
   storageKey,
   writeProgress,
-  type KeyValueStorage,
 } from "../lib/progressStore.ts";
 import { cardTotals } from "../lib/summary.ts";
-import { guideKey, type Card, type Guide } from "../types/guide.schema.ts";
+import { type Card, type Guide, guideKey } from "../types/guide.schema.ts";
 import type { ProgressData, ProgressEnvelope } from "../types/progress.schema.ts";
 
 const WRITE_DELAY_MS = 250;

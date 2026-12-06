@@ -1,5 +1,5 @@
 import metaModules from "virtual:guide-metas";
-import { guideKey, guideSchema, metaSchema, type Guide, type GuideMeta } from "../../types/guide.schema.ts";
+import { type Guide, type GuideMeta, guideKey, guideSchema, metaSchema } from "../../types/guide.schema.ts";
 
 // Only `meta` is bundled up front, via the guide-metas Vite plugin. Full guides load on demand.
 const guideLoaders = import.meta.glob<unknown>("./*.json", { import: "default" });

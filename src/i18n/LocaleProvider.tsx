@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { LOCALES, STRINGS, pickLocale, type Locale, type Strings } from "./strings.ts";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { LOCALES, type Locale, pickLocale, STRINGS, type Strings } from "./strings.ts";
 
 const LOCALE_KEY = "companion_hub:v1:locale";
 

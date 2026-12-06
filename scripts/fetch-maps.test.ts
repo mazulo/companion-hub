@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
 import sharp from "sharp";
-import { MAX_WIDTH, blockReason, extractImageUrl, listImages, parseArgs, toWebp } from "./fetch-maps.ts";
+import { describe, expect, it } from "vitest";
+import { blockReason, extractImageUrl, listImages, MAX_WIDTH, parseArgs, toWebp } from "./fetch-maps.ts";
 
 describe("parseArgs", () => {
   it("reads slug and url=file pairs, keeping = inside the URL", () => {
@@ -48,13 +48,17 @@ describe("listImages", () => {
   it("picks the largest srcset entry and un-thumbs MediaWiki URLs", () => {
     const html = `<img alt="m" src="https://w.test/f/thumb/5/51/Map.png/125px-Map.png" width="125"
       srcset="https://w.test/f/thumb/5/51/Map.png/190px-Map.png 1.5x, https://w.test/f/thumb/5/51/Map.png/250px-Map.png 2x">`;
-    expect(listImages(html, "https://w.test/")).toEqual([{ url: "https://w.test/f/5/51/Map.png", alt: "m", width: 125 }]);
+    expect(listImages(html, "https://w.test/")).toEqual([
+      { url: "https://w.test/f/5/51/Map.png", alt: "m", width: 125 },
+    ]);
   });
 });
 
 describe("toWebp", () => {
   it("shrinks wide images to the max width", async () => {
-    const png = await sharp({ create: { width: 3200, height: 800, channels: 3, background: "#123456" } }).png().toBuffer();
+    const png = await sharp({ create: { width: 3200, height: 800, channels: 3, background: "#123456" } })
+      .png()
+      .toBuffer();
     const meta = await sharp(await toWebp(png)).metadata();
     expect(meta).toMatchObject({ format: "webp", width: MAX_WIDTH, height: 400 });
   });

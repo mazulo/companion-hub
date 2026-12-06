@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import demo from "../data/games/example-demo.pt-BR.json";
-import { storageKey, type KeyValueStorage } from "../lib/progressStore.ts";
+import { type KeyValueStorage, storageKey } from "../lib/progressStore.ts";
 import { guideSchema } from "../types/guide.schema.ts";
 import { useGameProgress } from "./useGameProgress.ts";
 

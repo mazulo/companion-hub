@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { guideMetas } from "../data/games/index.ts";
 import type { GameProgress } from "../hooks/useGameProgress.ts";
 import { useLocale } from "../i18n/LocaleProvider.tsx";
 import { extractJson } from "../lib/extractJson.ts";
 import { applyImport, buildExport } from "../lib/progressStore.ts";
 import { buildSummary } from "../lib/summary.ts";
-import { guideKey, type Guide } from "../types/guide.schema.ts";
-import { exportFileSchema, type ExportFile } from "../types/progress.schema.ts";
+import { type Guide, guideKey } from "../types/guide.schema.ts";
+import { type ExportFile, exportFileSchema } from "../types/progress.schema.ts";
 
 type Props = { guide: Guide; game: GameProgress; open: boolean; onClose: () => void };
 
@@ -29,6 +29,7 @@ export function SyncJsonModal({ guide, game, open, onClose }: Props) {
   }, [open]);
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: backdrop click only; Esc already closes the dialog.
     <dialog
       ref={ref}
       onClose={onClose}
@@ -39,7 +40,11 @@ export function SyncJsonModal({ guide, game, open, onClose }: Props) {
         <div className="space-y-5 p-5" style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}>
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold">⇄ {t.syncTitle}</h2>
-            <button className="min-h-11 rounded-lg px-3 text-accent hover:bg-obsidian-800" onClick={onClose}>
+            <button
+              type="button"
+              className="min-h-11 rounded-lg px-3 text-accent hover:bg-obsidian-800"
+              onClick={onClose}
+            >
               {t.close}
             </button>
           </div>
@@ -95,12 +100,12 @@ function ExportSection({ guide, game }: { guide: Guide; game: GameProgress }) {
 
   return (
     <Block title={t.exportHeading}>
-      <div className="mb-3 flex gap-2" role="radiogroup">
+      <div className="mb-3 flex gap-2">
         {(["current", "all"] as const).map((value) => (
           <button
+            type="button"
             key={value}
-            role="radio"
-            aria-checked={scope === value}
+            aria-pressed={scope === value}
             onClick={() => setScope(value)}
             className={`min-h-9 flex-1 rounded-full border px-3 text-sm ${
               scope === value ? "border-accent bg-accent/15 text-accent" : "border-obsidian-600 text-gray-300"
@@ -111,13 +116,17 @@ function ExportSection({ guide, game }: { guide: Guide; game: GameProgress }) {
         ))}
       </div>
       <div className="grid gap-2">
-        <button className={buttonClass} onClick={() => copy(json())}>
+        <button type="button" className={buttonClass} onClick={() => copy(json())}>
           📋 {t.copyJson}
         </button>
-        <button className={buttonClass} onClick={download}>
+        <button type="button" className={buttonClass} onClick={download}>
           ⬇️ {t.downloadJson}
         </button>
-        <button className={buttonClass} onClick={() => copy(`${buildSummary(guide, game.progress, t)}\n\n${json()}`)}>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => copy(`${buildSummary(guide, game.progress, t)}\n\n${json()}`)}
+        >
           📝 {t.copySummary}
         </button>
       </div>
@@ -174,9 +183,14 @@ function ImportSection({ game }: { game: GameProgress }) {
       <div className="mt-2 grid grid-cols-2 gap-2">
         <label className={`${buttonClass} flex cursor-pointer items-center justify-center`}>
           📂 {t.importFile}
-          <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
+          <input
+            type="file"
+            accept="application/json,.json"
+            className="sr-only"
+            onChange={(e) => onFile(e.target.files?.[0])}
+          />
         </label>
-        <button className={buttonClass} onClick={() => check(text)} disabled={!text.trim()}>
+        <button type="button" className={buttonClass} onClick={() => check(text)} disabled={!text.trim()}>
           🔍 {t.importCheck}
         </button>
       </div>
@@ -192,7 +206,11 @@ function ImportSection({ game }: { game: GameProgress }) {
               </li>
             ))}
           </ul>
-          <button className="min-h-11 w-full rounded-lg bg-accent font-semibold text-obsidian-950" onClick={confirm}>
+          <button
+            type="button"
+            className="min-h-11 w-full rounded-lg bg-accent font-semibold text-obsidian-950"
+            onClick={confirm}
+          >
             {t.importConfirm}
           </button>
         </div>
@@ -213,6 +231,7 @@ function ResetSection({ game }: { game: GameProgress }) {
     <Block title={t.resetHeading}>
       {!confirming ? (
         <button
+          type="button"
           className="min-h-11 w-full rounded-lg border border-missable/50 text-sm text-missable hover:bg-missable/10"
           onClick={() => {
             setConfirming(true);
@@ -225,10 +244,12 @@ function ResetSection({ game }: { game: GameProgress }) {
         <div className="space-y-2">
           <p className="text-sm text-missable">{t.resetConfirm}</p>
           <div className="grid grid-cols-2 gap-2">
-            <button className={buttonClass} onClick={() => setConfirming(false)} autoFocus>
+            {/* biome-ignore lint/a11y/noAutofocus: the safe choice gets focus in a destructive confirm. */}
+            <button type="button" className={buttonClass} onClick={() => setConfirming(false)} autoFocus>
               {t.cancel}
             </button>
             <button
+              type="button"
               className="min-h-11 rounded-lg bg-missable text-sm font-semibold text-obsidian-950"
               onClick={() => {
                 game.reset();

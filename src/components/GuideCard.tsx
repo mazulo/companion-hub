@@ -39,6 +39,7 @@ export function GuideCard(props: Props) {
           aria-label={t.markDone(card.title)}
         />
         <button
+          type="button"
           className="min-w-0 flex-1 text-left"
           onClick={props.onToggleOpen}
           aria-expanded={open}
@@ -69,9 +70,7 @@ export function GuideCard(props: Props) {
                 {subDone}/{subtasks.length}
               </span>
             )}
-            <span className="ml-auto text-accent">
-              {open ? `▴ ${t.hideDetails}` : `▾ ${t.details}`}
-            </span>
+            <span className="ml-auto text-accent">{open ? `▴ ${t.hideDetails}` : `▾ ${t.details}`}</span>
           </span>
         </button>
       </div>
@@ -90,8 +89,8 @@ export function GuideCard(props: Props) {
             {steps && steps.length > 0 && (
               <DetailBlock title={`👣 ${t.steps}`}>
                 <ol className="list-decimal space-y-1 pl-5 text-gray-200">
-                  {steps.map((step, i) => (
-                    <li key={i}>{step}</li>
+                  {steps.map((step) => (
+                    <li key={step}>{step}</li>
                   ))}
                 </ol>
               </DetailBlock>
@@ -99,8 +98,8 @@ export function GuideCard(props: Props) {
             {tips && tips.length > 0 && (
               <DetailBlock title={`💡 ${t.tips}`}>
                 <ul className="list-disc space-y-1 pl-5 text-gray-200">
-                  {tips.map((tip, i) => (
-                    <li key={i}>{tip}</li>
+                  {tips.map((tip) => (
+                    <li key={tip}>{tip}</li>
                   ))}
                 </ul>
               </DetailBlock>
@@ -130,6 +129,7 @@ export function GuideCard(props: Props) {
             )}
             {props.onOpenMap && mapAreaName && (
               <button
+                type="button"
                 className="min-h-11 w-full rounded-lg bg-obsidian-700 px-3 font-medium text-accent hover:bg-obsidian-600"
                 onClick={props.onOpenMap}
               >

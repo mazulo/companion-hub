@@ -74,7 +74,10 @@ export function listImages(html: string, pageUrl: string): ImageCandidate[] {
   const seen = new Set<string>();
   for (const [tag] of html.matchAll(/<img\b[^>]*>/gi)) {
     const attr = (name: string) => tag.match(new RegExp(`\\b${name}=["']([^"']+)["']`, "i"))?.[1];
-    const srcset = attr("srcset")?.split(",").map((s) => s.trim().split(/\s+/)[0]).filter(Boolean);
+    const srcset = attr("srcset")
+      ?.split(",")
+      .map((s) => s.trim().split(/\s+/)[0])
+      .filter(Boolean);
     const src = srcset?.at(-1) ?? attr("data-src") ?? attr("src");
     if (!src || src.startsWith("data:")) continue;
     const url = fullSizeUrl(new URL(src, pageUrl).href);
@@ -201,7 +204,9 @@ async function main(): Promise<number> {
       results.push({ job, ok: false, reason: (error as Error).message });
     }
     const last = results.at(-1)!;
-    console.log(last.ok ? `SAVED  ${job.file} (${Math.round(last.bytes / 1024)} KB)` : `MISSED ${job.file}: ${last.reason}`);
+    console.log(
+      last.ok ? `SAVED  ${job.file} (${Math.round(last.bytes / 1024)} KB)` : `MISSED ${job.file}: ${last.reason}`,
+    );
   }
 
   const failed = results.filter((r): r is Extract<JobResult, { ok: false }> => !r.ok);

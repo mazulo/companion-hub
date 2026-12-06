@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_SCALE, fitSize, initialView, panBy, toggleZoom, zoomAt, type Box } from "./panZoom.ts";
+import { type Box, fitSize, initialView, MAX_SCALE, panBy, toggleZoom, zoomAt } from "./panZoom.ts";
 
 // 1600x1000 image in a 400x800 portrait viewport fits to 400x250.
 const box: Box = { viewW: 400, viewH: 800, ...fitSize(1600, 1000, 400, 800) };

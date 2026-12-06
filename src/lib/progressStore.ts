@@ -1,12 +1,12 @@
 import type { Guide } from "../types/guide.schema.ts";
 import {
   APP_ID,
-  PROGRESS_SCHEMA_VERSION,
-  emptyProgress,
-  progressEnvelopeSchema,
   type ExportFile,
+  emptyProgress,
+  PROGRESS_SCHEMA_VERSION,
   type ProgressData,
   type ProgressEnvelope,
+  progressEnvelopeSchema,
 } from "../types/progress.schema.ts";
 
 export const STORAGE_PREFIX = "companion_hub:v1:progress:";
@@ -49,9 +49,7 @@ export function pruneToGuide(data: ProgressData, guide: Guide): ProgressData {
   const cardIds = new Set(cards.map((c) => c.id));
   const subtaskIds = new Set(cards.flatMap((c) => c.subtasks?.map((t) => t.id) ?? []));
   const counterIds = new Set(guide.trackers.filter((t) => t.type === "counter").map((t) => t.id));
-  const itemIds = new Set(
-    guide.trackers.flatMap((t) => (t.type === "checklist" ? t.items.map((i) => i.id) : [])),
-  );
+  const itemIds = new Set(guide.trackers.flatMap((t) => (t.type === "checklist" ? t.items.map((i) => i.id) : [])));
   const keep = <T>(record: Record<string, T>, ids: Set<string>) =>
     Object.fromEntries(Object.entries(record).filter(([key]) => ids.has(key)));
   const sectionIds = new Set(guide.sections.map((s) => s.id));
@@ -63,8 +61,7 @@ export function pruneToGuide(data: ProgressData, guide: Guide): ProgressData {
     checklist: keep(data.checklist, itemIds),
     ui: {
       ...data.ui,
-      activeSection:
-        data.ui.activeSection && sectionIds.has(data.ui.activeSection) ? data.ui.activeSection : undefined,
+      activeSection: data.ui.activeSection && sectionIds.has(data.ui.activeSection) ? data.ui.activeSection : undefined,
     },
   };
 }
@@ -141,11 +138,7 @@ export function buildExport(keys: string[], storage: KeyValueStorage): ExportFil
 export type ImportResult = { imported: string[]; skipped: string[] };
 
 /** Overwrites progress per game. Unknown guide keys are skipped and reported. */
-export function applyImport(
-  file: ExportFile,
-  knownKeys: Set<string>,
-  storage: KeyValueStorage,
-): ImportResult {
+export function applyImport(file: ExportFile, knownKeys: Set<string>, storage: KeyValueStorage): ImportResult {
   const result: ImportResult = { imported: [], skipped: [] };
   for (const [key, envelope] of Object.entries(file.games)) {
     if (knownKeys.has(key) && writeProgress(key, envelope, storage)) result.imported.push(key);

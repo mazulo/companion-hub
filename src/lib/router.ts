@@ -3,9 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 export const TABS = ["guide", "trackers", "atlas"] as const;
 export type Tab = (typeof TABS)[number];
 
-export type Route =
-  | { name: "home" }
-  | { name: "game"; key: string; tab: Tab; card?: string; area?: string };
+export type Route = { name: "home" } | { name: "game"; key: string; tab: Tab; card?: string; area?: string };
 
 /** Parses hashes like `#/g/example-demo.pt-BR/guide?card=c-x`. Anything unknown goes home. */
 export function parseHash(hash: string): Route {

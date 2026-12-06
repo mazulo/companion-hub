@@ -32,6 +32,7 @@ export function AppHeader({ meta, totals, saveFailed, onSwitchGame, onOpenSync }
     >
       <div className="flex items-center justify-between gap-3">
         <button
+          type="button"
           className="-ml-2 min-h-11 rounded-lg px-2 text-sm text-accent hover:bg-obsidian-800"
           onClick={onSwitchGame}
         >
@@ -40,6 +41,7 @@ export function AppHeader({ meta, totals, saveFailed, onSwitchGame, onOpenSync }
         <div className="flex items-center gap-2">
           <span className="text-xs text-gray-500">{meta.language}</span>
           <button
+            type="button"
             className="min-h-11 rounded-lg border border-obsidian-600 px-3 text-sm hover:bg-obsidian-800"
             onClick={onOpenSync}
           >

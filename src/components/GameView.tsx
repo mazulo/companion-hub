@@ -34,7 +34,11 @@ export function GameView({ route, navigate }: Props) {
     return (
       <main className="mx-auto max-w-xl p-6 text-center">
         <p className="text-missable">{t.loadFailed}</p>
-        <button className="mt-4 min-h-11 rounded-lg bg-obsidian-800 px-4 text-accent" onClick={() => navigate({ name: "home" })}>
+        <button
+          type="button"
+          className="mt-4 min-h-11 rounded-lg bg-obsidian-800 px-4 text-accent"
+          onClick={() => navigate({ name: "home" })}
+        >
           {t.backToList}
         </button>
       </main>
@@ -53,6 +57,7 @@ function LoadedGame({ guide, route, navigate }: Props & { guide: Guide }) {
   const go = (tab: Tab, extra: Partial<GameRoute> = {}) => navigate({ name: "game", key: route.key, tab, ...extra });
 
   // A tab switch starts at the top. Deep links handle their own scrolling.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll to top on every tab or deep link change.
   useEffect(() => {
     if (!route.card && !route.area) window.scrollTo(0, 0);
   }, [route.tab, route.card, route.area]);

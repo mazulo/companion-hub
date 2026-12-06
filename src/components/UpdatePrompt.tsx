@@ -26,13 +26,14 @@ export function UpdatePrompt() {
       <p className="flex-1">{needRefresh ? t.updateReady : t.offlineReady}</p>
       {needRefresh && (
         <button
+          type="button"
           className="min-h-11 rounded-lg bg-accent px-3 font-semibold text-obsidian-950"
           onClick={() => updateServiceWorker(true)}
         >
           {t.updateNow}
         </button>
       )}
-      <button className="min-h-11 rounded-lg px-3 text-gray-300 hover:bg-obsidian-700" onClick={dismiss}>
+      <button type="button" className="min-h-11 rounded-lg px-3 text-gray-300 hover:bg-obsidian-700" onClick={dismiss}>
         {t.dismiss}
       </button>
     </div>
