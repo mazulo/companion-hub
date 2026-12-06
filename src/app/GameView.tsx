@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { GuideTab } from "@/components/GuideTab.tsx";
-import { TrackersTab } from "@/components/TrackersTab.tsx";
 import type { Route, Tab } from "@/core/routes.ts";
 import { AtlasTab } from "@/features/atlas/AtlasTab.tsx";
 import { SyncDialog } from "@/features/sync/SyncDialog.tsx";
+import { TrackersTab } from "@/features/trackers/TrackersTab.tsx";
 import { ProgressStoreProvider } from "@/hooks/ProgressStoreContext.tsx";
 import { useGameProgress } from "@/hooks/useGameProgress.ts";
 import { useLocale } from "@/i18n/LocaleProvider.tsx";
@@ -74,9 +74,7 @@ function LoadedGame({ guide, route, navigate }: Props & { guide: Guide }) {
           onOpenMap={(areaId) => go("atlas", { area: areaId })}
         />
       )}
-      {route.tab === "trackers" && (
-        <TrackersTab guide={guide} game={game} onGoToCard={(cardId) => go("guide", { card: cardId })} />
-      )}
+      {route.tab === "trackers" && <TrackersTab onGoToCard={(cardId) => go("guide", { card: cardId })} />}
       {route.tab === "atlas" && <AtlasTab key={route.area ?? "atlas"} guide={guide} focusAreaId={route.area} />}
       <TabBar active={route.tab} onChange={(tab) => go(tab)} />
       <SyncDialog open={syncOpen} onClose={() => setSyncOpen(false)} />
