@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import demo from "../data/games/example-demo.en.json";
-import { guideSchema } from "../types/guide.schema.ts";
+import demo from "@/data/games/example-demo.en.json";
+import { guideSchema } from "@/types/guide.schema.ts";
 import { checkpointWarnings, coveredCardIds } from "./checkpoints.ts";
 
 const guide = guideSchema.parse(demo);

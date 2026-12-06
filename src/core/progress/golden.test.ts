@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import demo from "../data/games/example-demo.pt-BR.json";
-import { guideSchema } from "../types/guide.schema.ts";
-import { exportFileSchema } from "../types/progress.schema.ts";
+import demo from "@/data/games/example-demo.pt-BR.json";
+import { guideSchema } from "@/types/guide.schema.ts";
+import { exportFileSchema } from "@/types/progress.schema.ts";
 import savedV1 from "./__fixtures__/progress-v1.json";
 import { applyImport, buildExport, type KeyValueStorage, readProgress, storageKey } from "./progressStore.ts";
 

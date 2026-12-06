@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { normalize } from "@/core/guide/filter.ts";
 import { useLocale } from "../i18n/LocaleProvider.tsx";
-import { normalize } from "../lib/filterCards.ts";
 import { type AtlasArea, type Guide, mapUrl } from "../types/guide.schema.ts";
 import { MapViewerModal } from "./MapViewerModal.tsx";
 

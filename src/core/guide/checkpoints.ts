@@ -1,4 +1,4 @@
-import type { Checkpoint, Guide } from "../types/guide.schema.ts";
+import type { Checkpoint, Guide } from "@/types/guide.schema.ts";
 
 /** Every card a checkpoint counts as done: all cards of its sections plus its extra cards. */
 export function coveredCardIds(guide: Guide, checkpoint: Checkpoint): Set<string> {

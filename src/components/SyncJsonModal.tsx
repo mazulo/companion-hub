@@ -1,10 +1,10 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { extractJson } from "@/core/extractJson.ts";
+import { buildSummary } from "@/core/guide/summary.ts";
+import { applyImport, buildExport } from "@/core/progress/progressStore.ts";
 import { guideMetas } from "../data/games/index.ts";
 import type { GameProgress } from "../hooks/useGameProgress.ts";
 import { useLocale } from "../i18n/LocaleProvider.tsx";
-import { extractJson } from "../lib/extractJson.ts";
-import { applyImport, buildExport } from "../lib/progressStore.ts";
-import { buildSummary } from "../lib/summary.ts";
 import { type Guide, guideKey } from "../types/guide.schema.ts";
 import { type ExportFile, exportFileSchema } from "../types/progress.schema.ts";
 

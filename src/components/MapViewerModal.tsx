@@ -1,6 +1,6 @@
 import { type PointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type Box, fitSize, initialView, panBy, toggleZoom, type View, zoomAt } from "@/core/panZoom.ts";
 import { useLocale } from "../i18n/LocaleProvider.tsx";
-import { type Box, fitSize, initialView, panBy, toggleZoom, type View, zoomAt } from "../lib/panZoom.ts";
 
 type Props = { title: string; src: string | null; onClose: () => void };
 

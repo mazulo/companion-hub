@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { checkpointWarnings } from "../src/lib/checkpoints.ts";
+import { checkpointWarnings } from "../src/core/guide/checkpoints.ts";
 import { guideKey, guideSchema } from "../src/types/guide.schema.ts";
 
 export type FileReport = {

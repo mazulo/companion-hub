@@ -1,5 +1,5 @@
-import type { Card, Guide, Section } from "../types/guide.schema.ts";
-import type { ProgressData } from "../types/progress.schema.ts";
+import type { Card, Guide, Section } from "@/types/guide.schema.ts";
+import type { ProgressData } from "@/types/progress.schema.ts";
 
 export type CardFilters = { query: string; hideCompleted: boolean; onlyMissables: boolean };
 

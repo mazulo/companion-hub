@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import demo from "../data/games/example-demo.pt-BR.json";
-import { guideSchema } from "../types/guide.schema.ts";
-import { emptyProgress, exportFileSchema } from "../types/progress.schema.ts";
-import { extractJson } from "./extractJson.ts";
-import { setCounter, toggleSubtask } from "./progressActions.ts";
+import { extractJson } from "@/core/extractJson.ts";
+import demo from "@/data/games/example-demo.pt-BR.json";
+import { guideSchema } from "@/types/guide.schema.ts";
+import { emptyProgress, exportFileSchema } from "@/types/progress.schema.ts";
+import { setCounter, toggleSubtask } from "./actions.ts";
 import {
   applyImport,
   buildExport,

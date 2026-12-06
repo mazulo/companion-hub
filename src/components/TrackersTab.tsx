@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
+import { missableCards } from "@/core/guide/summary.ts";
 import type { GameProgress } from "../hooks/useGameProgress.ts";
 import { useLocale } from "../i18n/LocaleProvider.tsx";
-import { missableCards } from "../lib/summary.ts";
 import type { ChecklistTracker, CounterTracker, Guide, NotesTracker } from "../types/guide.schema.ts";
 
 type Props = { guide: Guide; game: GameProgress; onGoToCard: (cardId: string) => void };

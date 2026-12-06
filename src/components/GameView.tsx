@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
+import type { Route, Tab } from "@/core/routes.ts";
 import { loadGuide } from "../data/games/index.ts";
 import { useGameProgress } from "../hooks/useGameProgress.ts";
 import { useLocale } from "../i18n/LocaleProvider.tsx";
-import type { Route, Tab } from "../lib/router.ts";
 import { accentStyle } from "../lib/theme.ts";
 import type { Guide } from "../types/guide.schema.ts";
 import { AppHeader } from "./AppHeader.tsx";

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import demo from "../data/games/example-demo.pt-BR.json";
-import { guideSchema } from "../types/guide.schema.ts";
-import { emptyProgress } from "../types/progress.schema.ts";
-import { filterGuide } from "./filterCards.ts";
+import demo from "@/data/games/example-demo.pt-BR.json";
+import { guideSchema } from "@/types/guide.schema.ts";
+import { emptyProgress } from "@/types/progress.schema.ts";
+import { filterGuide } from "./filter.ts";
 
 const guide = guideSchema.parse(demo);
 const none = { query: "", hideCompleted: false, onlyMissables: false };

@@ -1,4 +1,4 @@
-import type { Guide } from "../types/guide.schema.ts";
+import type { Guide } from "@/types/guide.schema.ts";
 import {
   APP_ID,
   type ExportFile,
@@ -7,7 +7,7 @@ import {
   type ProgressData,
   type ProgressEnvelope,
   progressEnvelopeSchema,
-} from "../types/progress.schema.ts";
+} from "@/types/progress.schema.ts";
 
 export const STORAGE_PREFIX = "companion_hub:v1:progress:";
 

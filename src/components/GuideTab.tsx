@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { filterGuide } from "@/core/guide/filter.ts";
 import type { GameProgress } from "../hooks/useGameProgress.ts";
 import { useLocale } from "../i18n/LocaleProvider.tsx";
-import { filterGuide } from "../lib/filterCards.ts";
 import type { Guide } from "../types/guide.schema.ts";
 import { GuideCard } from "./GuideCard.tsx";
 

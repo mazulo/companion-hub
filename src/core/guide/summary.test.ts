@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import demo from "../data/games/example-demo.en.json";
-import { STRINGS } from "../i18n/strings.ts";
-import { guideSchema } from "../types/guide.schema.ts";
-import { emptyProgress } from "../types/progress.schema.ts";
+import demo from "@/data/games/example-demo.en.json";
+import { STRINGS } from "@/i18n/strings.ts";
+import { guideSchema } from "@/types/guide.schema.ts";
+import { emptyProgress } from "@/types/progress.schema.ts";
 import { buildSummary, missableCards } from "./summary.ts";
 
 const guide = guideSchema.parse(demo);

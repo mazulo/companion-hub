@@ -1,5 +1,3 @@
-import { useCallback, useEffect, useState } from "react";
-
 export const TABS = ["guide", "trackers", "atlas"] as const;
 export type Tab = (typeof TABS)[number];
 
@@ -29,23 +27,4 @@ export function formatHash(route: Route): string {
   if (route.area) params.set("area", route.area);
   const query = params.toString();
   return `#/g/${encodeURIComponent(route.key)}/${route.tab}${query ? `?${query}` : ""}`;
-}
-
-export function useHashRoute(): [Route, (route: Route, options?: { replace?: boolean }) => void] {
-  const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
-
-  useEffect(() => {
-    const onChange = () => setRoute(parseHash(window.location.hash));
-    window.addEventListener("hashchange", onChange);
-    return () => window.removeEventListener("hashchange", onChange);
-  }, []);
-
-  const navigate = useCallback((next: Route, options?: { replace?: boolean }) => {
-    const hash = formatHash(next);
-    if (options?.replace) window.history.replaceState(null, "", hash);
-    else window.history.pushState(null, "", hash);
-    setRoute(parseHash(hash));
-  }, []);
-
-  return [route, navigate];
 }

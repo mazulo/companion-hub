@@ -1,6 +1,6 @@
-import type { Strings } from "../i18n/strings.ts";
-import type { Card, Guide } from "../types/guide.schema.ts";
-import type { ProgressData } from "../types/progress.schema.ts";
+import type { Strings } from "@/i18n/strings.ts";
+import type { Card, Guide } from "@/types/guide.schema.ts";
+import type { ProgressData } from "@/types/progress.schema.ts";
 
 export function missableCards(guide: Guide): Array<{ card: Card; sectionTitle: string }> {
   return [...guide.sections]

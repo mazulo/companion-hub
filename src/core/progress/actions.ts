@@ -1,5 +1,5 @@
-import type { Card } from "../types/guide.schema.ts";
-import type { ProgressData } from "../types/progress.schema.ts";
+import type { Card } from "@/types/guide.schema.ts";
+import type { ProgressData } from "@/types/progress.schema.ts";
 
 export function toggleCard(data: ProgressData, cardId: string): ProgressData {
   return { ...data, cards: { ...data.cards, [cardId]: !data.cards[cardId] } };

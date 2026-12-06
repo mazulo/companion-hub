@@ -1,5 +1,5 @@
+import type { Tab } from "@/core/routes.ts";
 import { useLocale } from "../i18n/LocaleProvider.tsx";
-import type { Tab } from "../lib/router.ts";
 
 export function TabBar({ active, onChange }: { active: Tab; onChange: (tab: Tab) => void }) {
   const { t } = useLocale();

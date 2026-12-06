@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatHash, parseHash, type Route } from "./router.ts";
+import { formatHash, parseHash, type Route } from "./routes.ts";
 
 describe("router", () => {
   it("parses home for empty or unknown hashes", () => {
