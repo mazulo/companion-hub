@@ -142,14 +142,17 @@ Cada guia novo que você gera e sobe aparece no celular depois do próximo deplo
 
 ```text
 .claude/skills/add-game-guide/   A skill: fluxo e regras de escrita
-scripts/                         validate-guides, fetch-maps, generate-icons
+scripts/                         validate-guides, fetch-maps, map-pages, gates de qualidade, ícones
+vite/                            Plugins de build: índice de metadados dos guias e PWA
 src/data/games/                  Guias gerados, carregados automaticamente
 public/maps/                     Imagens dos mapas por jogo
 src/
-  components/                    Interface React: abas, cards, janelas, mapa
-  hooks/                         useGameProgress: progresso salvo
-  i18n/                          Textos da interface em inglês e português
-  lib/                           Lógica pura com testes: armazenamento, filtros, rotas, zoom
+  app/                           Shell do app, rotas, error boundary, header, barra de abas
+  features/                      UI por feature: catalog, guide, trackers, atlas, sync
+  core/                          Lógica pura com testes: store de progresso, filtros, resume, zoom
+  hooks/                         ProgressStoreContext ligando o store ao React
+  ui/                            Primitivos compartilhados (Button, Card, Badge, Sheet, ícones SVG)
+  i18n/                          Textos da interface em inglês e português, agrupados por feature
   types/                         Schemas Zod dos guias e do progresso salvo
 ```
 

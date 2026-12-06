@@ -142,14 +142,17 @@ Every new guide you generate and push shows up on your phone after the next depl
 
 ```text
 .claude/skills/add-game-guide/   The skill: workflow and style rules
-scripts/                         validate-guides, fetch-maps, generate-icons
+scripts/                         validate-guides, fetch-maps, map-pages, quality gates, icons
+vite/                            Build plugins: guide metadata index, PWA config
 src/data/games/                  Generated guides, picked up automatically
 public/maps/                     Map images per game
 src/
-  components/                    React UI: tabs, cards, dialogs, map viewer
-  hooks/                         useGameProgress: saved progress
-  i18n/                          UI strings in English and Portuguese
-  lib/                           Pure logic with tests: storage, filters, routing, zoom
+  app/                           App shell, routing hook, error boundary, header, tab bar
+  features/                      Feature UI: catalog, guide, trackers, atlas, sync
+  core/                          Pure logic with tests: progress store, filters, resume, pan/zoom
+  hooks/                         ProgressStoreContext bridging the store into React
+  ui/                            Shared primitives (Button, Card, Badge, Sheet, SVG icons)
+  i18n/                          UI strings in English and Portuguese, grouped by feature
   types/                         Zod schemas for guides and saved progress
 ```
 
