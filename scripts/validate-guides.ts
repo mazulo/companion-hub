@@ -1,12 +1,13 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { checkpointWarnings } from "../src/lib/checkpoints.ts";
 import { guideKey, guideSchema } from "../src/types/guide.schema.ts";
 
 export type FileReport = {
   file: string;
   errors: string[];
   warnings: string[];
-  stats?: { sections: number; cards: number; trackers: number; areas: number; maps: number };
+  stats?: { sections: number; cards: number; trackers: number; areas: number; maps: number; checkpoints: number };
 };
 
 export function validateGuideFile(
@@ -56,6 +57,10 @@ export function validateGuideFile(
   for (const card of cards) {
     if (card.needsVerification) report.warnings.push(`Card "${card.id}" is flagged needsVerification`);
   }
+  if (guide.checkpoints.length === 0) {
+    report.warnings.push("No checkpoints, so players already mid-game must tick cards by hand");
+  }
+  report.warnings.push(...checkpointWarnings(guide));
 
   report.stats = {
     sections: guide.sections.length,
@@ -63,6 +68,7 @@ export function validateGuideFile(
     trackers: guide.trackers.length,
     areas: guide.atlas.length,
     maps,
+    checkpoints: guide.checkpoints.length,
   };
   return report;
 }
@@ -89,7 +95,7 @@ function main(): number {
 
     const s = report.stats;
     const summary = s
-      ? ` ${s.sections} sections, ${s.cards} cards, ${s.trackers} trackers, ${s.areas} areas, ${s.maps} maps`
+      ? ` ${s.sections} sections, ${s.cards} cards, ${s.trackers} trackers, ${s.areas} areas, ${s.maps} maps, ${s.checkpoints} checkpoints`
       : "";
     console.log(`${ok ? "PASS" : "FAIL"} ${file}${summary}`);
     for (const error of report.errors) console.log(`  error: ${error}`);
