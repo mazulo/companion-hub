@@ -71,7 +71,14 @@ const pwa = VitePWA({
         options: {
           cacheName: "maps",
           expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 180 },
-          cacheableResponse: { statuses: [0, 200] },
+          cacheableResponse: { statuses: [200] },
+          plugins: [
+            {
+              // Only real images. An HTML fallback page must never be stored as a map.
+              cacheWillUpdate: async ({ response }) =>
+                response.headers.get("content-type")?.startsWith("image/") ? response : null,
+            },
+          ],
         },
       },
     ],
