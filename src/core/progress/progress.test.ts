@@ -4,15 +4,9 @@ import demo from "@/data/games/example-demo.pt-BR.json";
 import { guideSchema } from "@/types/guide.schema.ts";
 import { emptyProgress, exportFileSchema } from "@/types/progress.schema.ts";
 import { setCounter, toggleSubtask } from "./actions.ts";
-import {
-  applyImport,
-  buildExport,
-  type KeyValueStorage,
-  newEnvelope,
-  readProgress,
-  storageKey,
-  writeProgress,
-} from "./progressStore.ts";
+import { newEnvelope } from "./envelope.ts";
+import { type KeyValueStorage, readProgress, storageKey, writeProgress } from "./repository.ts";
+import { applyImport, buildExport } from "./transfer.ts";
 
 // Pinned so these tests do not change when the demo guide gets a new version.
 const guide = guideSchema.parse({ ...demo, meta: { ...demo.meta, version: "1.0.0" } });

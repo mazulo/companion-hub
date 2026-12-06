@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { extractJson } from "@/core/extractJson.ts";
 import { buildSummary } from "@/core/guide/summary.ts";
-import { applyImport, buildExport } from "@/core/progress/progressStore.ts";
+import { applyImport, buildExport } from "@/core/progress/transfer.ts";
 import { guideMetas } from "../data/games/index.ts";
 import type { GameProgress } from "../hooks/useGameProgress.ts";
 import { useLocale } from "../i18n/LocaleProvider.tsx";

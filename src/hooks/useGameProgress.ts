@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cardTotals } from "@/core/guide/summary.ts";
 import * as actions from "@/core/progress/actions.ts";
+import { newEnvelope } from "@/core/progress/envelope.ts";
 import {
   clearProgress,
   type KeyValueStorage,
-  newEnvelope,
   readProgress,
   storageKey,
   writeProgress,
-} from "@/core/progress/progressStore.ts";
+} from "@/core/progress/repository.ts";
 import { type Card, type Guide, guideKey } from "../types/guide.schema.ts";
 import type { ProgressData, ProgressEnvelope } from "../types/progress.schema.ts";
 

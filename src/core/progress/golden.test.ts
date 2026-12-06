@@ -3,7 +3,8 @@ import demo from "@/data/games/example-demo.pt-BR.json";
 import { guideSchema } from "@/types/guide.schema.ts";
 import { exportFileSchema } from "@/types/progress.schema.ts";
 import savedV1 from "./__fixtures__/progress-v1.json";
-import { applyImport, buildExport, type KeyValueStorage, readProgress, storageKey } from "./progressStore.ts";
+import { type KeyValueStorage, readProgress, storageKey } from "./repository.ts";
+import { applyImport, buildExport } from "./transfer.ts";
 
 // Pins how real saved progress behaves. These must keep passing unchanged through the refactor.
 // Pinned so these tests do not change when the demo guide gets a new version.
