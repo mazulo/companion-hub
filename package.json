@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "validate-guides": "bun scripts/validate-guides.ts"
+    "validate-guides": "bun scripts/validate-guides.ts",
+    "fetch-maps": "bun scripts/fetch-maps.ts",
+    "icons": "bun scripts/generate-icons.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
