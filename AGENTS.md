@@ -27,7 +27,7 @@ Before calling any change done, run `bun run validate-guides`, `bun run test`, `
 - `src/data/games/<slug>.<language>.json`: one guide per game and language. Picked up automatically.
 - `src/types/guide.schema.ts`: Zod schema for guides. The source of truth for the JSON shape.
 - `src/types/progress.schema.ts`: saved progress and the Sync JSON export format.
-- `src/lib/`: pure logic with tests next to it. Storage, filters, routing, pan and zoom.
+- `src/core/`: pure logic with tests next to it, no React. Progress envelope, storage, store and transfer; guide filters, checkpoints and summary; resume; routes; pan and zoom.
 - `src/components/`: React UI. Tabs are Guide, Trackers and Atlas.
 - `src/i18n/strings.ts`: UI strings in `pt-BR` and `en`. Add every new string to both.
 - `public/maps/<slug>/`: map images, served as `/maps/<slug>/<file>`.
@@ -41,10 +41,10 @@ Follow `.claude/skills/add-game-guide/SKILL.md` step by step, and the rules in `
 ## Rules that protect user data
 
 - Guide IDs are permanent. Never rename, reuse or recycle a card, subtask, tracker or checklist item ID in a published guide. Progress is saved by ID.
-- When changing the saved progress format, bump `PROGRESS_SCHEMA_VERSION` and add a migration in `src/lib/progressStore.ts`. Old data must keep loading.
+- When changing the saved progress format, bump `PROGRESS_SCHEMA_VERSION` and add a migration in `src/core/progress/envelope.ts`. Old data must keep loading.
 
 ## Conventions
 
-- TypeScript strict. Keep logic in `src/lib/` with Vitest tests, and keep components thin.
+- TypeScript strict. Keep logic in `src/core/` with Vitest tests, and keep components thin. `src/core` holds 90% line coverage.
 - UI is mobile-first: touch targets at least 44px, dark theme, respect safe areas.
 - Commits follow Conventional Commits with a scope, in English, one logical change each: `feat(map): add map viewer`.
