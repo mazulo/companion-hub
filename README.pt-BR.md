@@ -4,11 +4,11 @@
 
 # Companion Hub
 
-**Guias de bolso pros jogos que você está jogando.** Feito pra ficar no celular do lado da TV.
+**Peça pro seu agente de IA um guia de qualquer jogo. Receba um app de bolso pro celular.**
 
 [English](README.md) · Português
 
-<img src="docs/images/pt-BR/hero.webp" alt="Abas Guia, Trackers e Atlas no celular" width="900" />
+<img src="docs/images/pt-BR/hero.webp" alt="Um guia gerado aberto no celular: abas Guia, Trackers e Atlas" width="900" />
 
 </div>
 
@@ -16,27 +16,69 @@
 
 ## O que é
 
-O Companion Hub transforma um arquivo JSON num guia que dá pra usar no meio da jogatina: cards curtos pra ir marcando, passos claros quando você precisa, trackers de colecionáveis e um atlas com mapas que dão zoom.
+O Companion Hub é uma **skill pra agentes de IA**, junto com tudo que essa skill precisa pra entregar um guia pronto.
 
-- **Sem backend.** Vira arquivos estáticos e roda de graça na Vercel.
-- **Offline.** Adiciona na tela de início e continua funcionando sem sinal.
-- **Seu progresso fica com você.** Salvo no navegador e exportável em JSON.
-- **Jogo novo em minutos.** Um agente de IA pesquisa o jogo, baixa os mapas e escreve o guia.
+Você diz o jogo. A skill `add-game-guide` pesquisa a progressão, as quests perdíveis e os mapas, escreve um guia seguindo regras pensadas pra quem está jogando, confere tudo, e este repositório transforma o resultado num app offline que fica no seu celular enquanto você joga.
 
-## Conteúdo
+- **Qualquer jogo.** Metroidvania, RPG, soulslike, aquela DLC que ficou pela metade. Você escolhe quanto do jogo cobrir.
+- **A pesquisa é feita por você.** Ordem recomendada, pontos sem volta, escolhas de diálogo, requisitos de itens, mapa de cada área, com todas as fontes listadas no guia.
+- **Escrito pra jogar, não pra ler.** Sem spoilers, direções que batem com a câmera do jogo, perdíveis avisados antes de você perder, nomes exatamente como o jogo mostra no seu idioma.
+- **É seu.** Arquivos estáticos em hospedagem grátis, funciona offline, progresso salvo no seu aparelho.
 
-- [Tour](#tour)
-- [Começando](#começando)
-- [Instalar no celular](#instalar-no-celular)
-- [Deploy na Vercel](#deploy-na-vercel)
-- [Adicionar um jogo com agente de IA](#adicionar-um-jogo-com-agente-de-ia)
-- [Como funciona](#como-funciona)
-- [Formato do guia](#formato-do-guia)
-- [Estrutura do projeto](#estrutura-do-projeto)
-- [Scripts](#scripts)
-- [Para agentes de IA](#para-agentes-de-ia)
+## Como funciona
 
-## Tour
+```mermaid
+flowchart LR
+  U["Você: 'Adiciona um guia de Hollow Knight'"] --> S["Agente roda a skill add-game-guide"]
+  S --> R["Pesquisa progressão, perdíveis e nomes"]
+  S --> M["fetch-maps baixa e otimiza os mapas"]
+  R --> J["Escreve o JSON do guia"]
+  M --> J
+  J --> V["validate-guides, testes e build"]
+  V --> P["App offline no seu celular"]
+```
+
+1. **Perguntas iniciais.** A skill faz algumas perguntas rápidas: qual parte do jogo, em que idioma você joga, de onde tirar os mapas e como dividir as seções. Ou você fala "usa os padrões".
+2. **Pesquisa.** Lê wikis, fontes oficiais e guias, e marca o que não conseguiu confirmar em vez de inventar.
+3. **Mapas.** O `fetch-maps` baixa o mapa de cada área e converte pra WebP. Se um site bloquear, a skill não tenta burlar a proteção. Ela te entrega uma checklist do que falta colocar na mão.
+4. **Guia.** Escreve `src/data/games/<jogo>.<idioma>.json` seguindo as [regras de escrita](.claude/skills/add-game-guide/references/guide-style-rules.md).
+5. **Checagem.** A tarefa só termina quando o guia valida, os testes passam e o app compila.
+6. **Jogar.** Abre o app, escolhe o jogo e começa a marcar.
+
+## Começando
+
+Você precisa do [Bun](https://bun.sh) 1.3 ou mais novo e de um agente de IA pra código.
+
+```bash
+git clone <url-do-seu-fork> companion-hub
+cd companion-hub
+bun install
+```
+
+Abre a pasta no seu agente e pede um guia:
+
+```text
+Adiciona um guia de Hollow Knight. Eu jogo em português.
+```
+
+Depois é só ver:
+
+```bash
+bun run dev
+```
+
+Abre http://localhost:5173. Já tem um guia de demonstração, **Ecos da Cripta**, se quiser dar uma olhada antes.
+
+### Agentes suportados
+
+| Agente | Como ele encontra o fluxo |
+| --- | --- |
+| Claude Code | Carrega `add-game-guide` como skill automaticamente |
+| Cursor, Codex e outros | Leem o [`AGENTS.md`](AGENTS.md), que aponta pro mesmo fluxo |
+
+Hoje o Claude Code é o testado de ponta a ponta. O suporte aos outros está planejado pro lançamento open source.
+
+## O app que o seu guia vira
 
 <table>
   <tr>
@@ -46,7 +88,7 @@ O Companion Hub transforma um arquivo JSON num guia que dá pra usar no meio da 
     </td>
     <td width="33%" valign="top">
       <img src="docs/images/pt-BR/trackers.webp" alt="Aba Trackers com radar de perdíveis e contadores" /><br />
-      <b>Trackers.</b> Contadores, checklists de colecionáveis e notas de estratégia, tudo definido no guia. O radar de perdíveis lista o que ainda dá pra perder e leva direto pro card.
+      <b>Trackers.</b> Contadores, checklists de colecionáveis e notas de estratégia que a skill criou pra esse jogo. O radar de perdíveis lista o que ainda dá pra perder.
     </td>
     <td width="33%" valign="top">
       <img src="docs/images/pt-BR/atlas.webp" alt="Aba Atlas com áreas, pontos de interesse e conexões" /><br />
@@ -60,7 +102,7 @@ O Companion Hub transforma um arquivo JSON num guia que dá pra usar no meio da 
     </td>
     <td width="33%" valign="top">
       <img src="docs/images/pt-BR/sync.webp" alt="Janela do Sync JSON" /><br />
-      <b>Sync JSON.</b> Copia, baixa ou cola seu progresso pra levar de um aparelho pro outro. Colar funciona mesmo com o JSON no meio de uma mensagem maior.
+      <b>Sync JSON.</b> Copia, baixa ou cola seu progresso pra levar de um aparelho pro outro.
     </td>
     <td width="33%" valign="top">
       <b>E mais</b>
@@ -68,113 +110,43 @@ O Companion Hub transforma um arquivo JSON num guia que dá pra usar no meio da 
         <li>Busca ignora acento e acha nomes nos dois idiomas.</li>
         <li>Filtros de só perdíveis e de esconder concluídos.</li>
         <li>Links diretos pra qualquer card ou área.</li>
-        <li>App em português ou inglês. Cada guia segue o idioma em que você joga, então os nomes batem com o que aparece na tela.</li>
+        <li>Interface do app em português ou inglês.</li>
       </ul>
     </td>
   </tr>
 </table>
 
-## Começando
+## Coloca no celular
 
-Você precisa do [Bun](https://bun.sh) 1.3 ou mais novo.
-
-```bash
-git clone <url-do-seu-fork> companion-hub
-cd companion-hub
-bun install
-bun run dev
-```
-
-Abre http://localhost:5173 e escolhe **Ecos da Cripta**, o guia de demonstração. Pra testar no celular pelo Wi-Fi, roda `bun run dev --host` e abre o endereço Network que aparecer.
-
-## Instalar no celular
-
-O modo offline e o ícone na tela de início precisam de HTTPS, então use uma versão publicada.
-
-- **iPhone:** abre o site no Safari, toca em Compartilhar e depois em **Adicionar à Tela de Início**.
-- **Android:** abre no Chrome e toca em **Instalar app**.
-
-Quando sai versão nova, o app mostra um botão **Atualizar** em vez de trocar tudo no meio da sua partida.
-
-## Deploy na Vercel
+O modo offline e o ícone na tela de início precisam de HTTPS, então faz o deploy primeiro. É de graça.
 
 1. Sobe o repositório pro GitHub.
-2. Na Vercel, escolhe **Add New Project** e importa o repositório.
-3. Mantém as configurações padrão e faz o deploy.
+2. Na Vercel, escolhe **Add New Project**, importa o repositório e faz o deploy com as configurações padrão. O `vercel.json` já configura o Bun, valida todos os guias antes do build e coloca os headers de cache.
+3. **iPhone:** abre o site no Safari, toca em Compartilhar e depois em **Adicionar à Tela de Início**. **Android:** abre no Chrome e toca em **Instalar app**.
 
-O `vercel.json` já configura o Bun, valida todos os guias antes do build e coloca os headers de cache certos. Cada push na `main` gera um deploy novo.
+Cada guia novo que você gera e sobe aparece no celular depois do próximo deploy. O app mostra um botão **Atualizar** em vez de trocar tudo no meio da sua partida.
 
-## Adicionar um jogo com agente de IA
+## Por dentro
 
-O agente pesquisa, baixa os mapas, escreve o guia e confere se tudo compila.
-
-**Claude Code.** Abre o projeto e pede com suas palavras:
-
-```text
-Adiciona um guia de Hollow Knight. Eu jogo em português.
-```
-
-A skill `add-game-guide` faz algumas perguntas rápidas antes: qual parte do jogo, em que idioma você joga, de onde tirar os mapas e como dividir as seções. Responde ou fala "usa os padrões".
-
-**Cursor, Codex e outros agentes.** Eles leem o [`AGENTS.md`](AGENTS.md), que aponta pro mesmo fluxo. É só pedir do mesmo jeito.
-
-**Quando um site bloqueia o download dos mapas,** o agente não tenta burlar a proteção. Ele cria uma checklist em `tasks/missing-maps-<jogo>.md`. Salva essas imagens em `public/maps/<jogo>/` com os nomes da lista e roda `bun run validate-guides`.
-
-## Como funciona
-
-```mermaid
-flowchart LR
-  A["src/data/games/*.json"] -->|schema Zod| B["validate-guides"]
-  A -->|só o meta, no build| C["Lista de jogos"]
-  A -->|um chunk por guia, sob demanda| D["Guia · Trackers · Atlas"]
-  D <-->|por jogo e idioma| E[("localStorage")]
-  E <-->|exportar e importar| F["Sync JSON"]
-  G["public/maps/<jogo>/*.webp"] --> D
-  H["Service worker"] -.->|guarda app, guias e mapas abertos| D
-```
-
-- Os guias são JSON puro, validados por um único schema Zod usado pelo app e pela linha de comando.
-- A lista de jogos só carrega o `meta` de cada guia. O guia completo baixa quando você abre.
-- O progresso é salvo por jogo e idioma em chaves versionadas, com migrações pra mudanças futuras de formato. Cards removidos somem sem erro quando o guia é atualizado.
-- As rotas usam o hash da URL, então links diretos funcionam em qualquer hospedagem estática.
-
-## Formato do guia
-
-Um arquivo por jogo e idioma: `src/data/games/<jogo>.<idioma>.json`, por exemplo `hollow-knight.pt-BR.json`.
-
-```jsonc
-{
-  "meta": { "slug": "hollow-knight", "title": "Hollow Knight", "language": "pt-BR", "version": "1.0.0",
-            "sectionTerm": "Área", "spoilerPolicy": "zero", "navigationStyle": "relative-2d" },
-  "sections": [{ "id": "s1-crossroads", "order": 1, "title": "Encruzilhada Esquecida", "cards": [
-    { "id": "c-first-bench", "title": "Descansar no primeiro banco", "areaLabel": "Dirtmouth",
-      "summary": "Vá pra direita, desça o poço e descanse.", "missable": false,
-      "details": { "whereToGo": "...", "steps": ["..."], "tips": ["..."] } }
-  ] }],
-  "trackers": [{ "id": "t-mask-shards", "type": "counter", "title": "Fragmentos de Máscara", "target": 16 }],
-  "atlas": [{ "id": "dirtmouth", "name": "Dirtmouth", "image": "dirtmouth.webp", "highlights": [] }]
-}
-```
-
-- Schema completo: [`src/types/guide.schema.ts`](src/types/guide.schema.ts).
-- Regras de escrita pra cards que continuam legíveis no meio do jogo: [`guide-style-rules.md`](.claude/skills/add-game-guide/references/guide-style-rules.md).
-- Exemplo completo: [`example-demo.pt-BR.json`](src/data/games/example-demo.pt-BR.json).
-
-> **Nunca renomeie um ID depois que o guia está em uso.** O progresso é salvo por ID.
+- **Guias são dados.** Um arquivo JSON por jogo e idioma, validado por um único schema Zod usado pelo app e pela linha de comando. Schema: [`src/types/guide.schema.ts`](src/types/guide.schema.ts). Exemplo completo: [`example-demo.pt-BR.json`](src/data/games/example-demo.pt-BR.json).
+- **Só carrega o que você abre.** A lista de jogos traz só o `meta` de cada guia. O guia completo baixa quando você escolhe o jogo.
+- **Progresso seguro entre atualizações do guia.** Salvo por jogo e idioma em chaves versionadas, com migrações. Os IDs são permanentes, então gerar de novo ou ampliar um guia mantém o que você já marcou.
+- **Roda em qualquer hospedagem estática.** As rotas usam o hash da URL, então links diretos não precisam de configuração no servidor.
+- **Offline por padrão.** Um service worker guarda o app e todos os guias, e cada mapa depois da primeira vez que você abre.
 
 ## Estrutura do projeto
 
 ```text
+.claude/skills/add-game-guide/   A skill: fluxo e regras de escrita
+scripts/                         validate-guides, fetch-maps, generate-icons
+src/data/games/                  Guias gerados, carregados automaticamente
+public/maps/                     Imagens dos mapas por jogo
 src/
-  components/      Interface React: abas, cards, janelas, visualizador de mapa
-  data/games/      JSONs dos guias, carregados automaticamente
-  hooks/           useGameProgress: progresso salvo com escrita agrupada
-  i18n/            Textos da interface em inglês e português
-  lib/             Lógica pura com testes: armazenamento, filtros, rotas, zoom
-  types/           Schemas Zod dos guias e do progresso salvo
-public/maps/       Imagens dos mapas por jogo
-scripts/           validate-guides, fetch-maps, generate-icons
-.claude/skills/    Fluxo add-game-guide e regras de escrita
+  components/                    Interface React: abas, cards, janelas, mapa
+  hooks/                         useGameProgress: progresso salvo
+  i18n/                          Textos da interface em inglês e português
+  lib/                           Lógica pura com testes: armazenamento, filtros, rotas, zoom
+  types/                         Schemas Zod dos guias e do progresso salvo
 ```
 
 ## Scripts
@@ -193,4 +165,4 @@ scripts/           validate-guides, fetch-maps, generate-icons
 
 ## Para agentes de IA
 
-Comece pelo [`AGENTS.md`](AGENTS.md). Lá estão os comandos, as convenções e as regras que protegem o progresso salvo. Pra adicionar ou atualizar um guia, siga o [`SKILL.md`](.claude/skills/add-game-guide/SKILL.md) passo a passo. Uma mudança só está pronta quando `bun run validate-guides`, `bun run test`, `bun run lint` e `bun run build` passam.
+Comece pelo [`AGENTS.md`](AGENTS.md): comandos, convenções e as regras que protegem o progresso salvo. Pra gerar ou atualizar um guia, siga o [`SKILL.md`](.claude/skills/add-game-guide/SKILL.md) passo a passo. Pronto significa `bun run validate-guides`, `bun run test`, `bun run lint` e `bun run build` passando.

@@ -1,6 +1,8 @@
 # Companion Hub
 
-Static, offline-first PWA that renders pocket game guides from JSON files. No backend: everything is built into static files and served by Vercel. Progress lives in the browser's localStorage.
+An agent skill that generates a pocket guide for any game the user asks for, plus the app that delivers it.
+
+The core is `.claude/skills/add-game-guide/`: the agent researches the game, fetches maps, writes a guide JSON and validates it. The rest of this repo exists to serve that output: a static, offline-first PWA that renders the guides on a phone. No backend; progress lives in the browser's localStorage.
 
 ## Commands
 

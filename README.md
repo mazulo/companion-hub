@@ -4,11 +4,11 @@
 
 # Companion Hub
 
-**Pocket guides for the games you're playing.** Made for a phone propped next to the TV.
+**Ask your AI agent for a guide to any game. Get a pocket app for your phone.**
 
 English · [Português](README.pt-BR.md)
 
-<img src="docs/images/en/hero.webp" alt="Guide, Trackers and Atlas tabs on a phone" width="900" />
+<img src="docs/images/en/hero.webp" alt="A generated guide open on a phone: Guide, Trackers and Atlas tabs" width="900" />
 
 </div>
 
@@ -16,27 +16,69 @@ English · [Português](README.pt-BR.md)
 
 ## What it is
 
-Companion Hub turns a JSON file into a game guide you can actually use mid-session: short cards you tick off, clear steps when you need them, trackers for collectibles and an atlas of zoomable maps.
+Companion Hub is an **agent skill** plus everything that skill needs to deliver a finished guide.
 
-- **No backend.** It builds into static files and runs free on Vercel.
-- **Offline.** Add it to your home screen and it keeps working without signal.
-- **Your progress stays with you.** Saved in the browser, exportable as JSON.
-- **New games in minutes.** An AI agent researches the game, grabs the maps and writes the guide for you.
+You name a game. The `add-game-guide` skill researches the progression, the missable quests and the maps, writes a guide that follows strict play-friendly rules, checks it, and this repo turns it into an offline app you keep on your phone while you play.
 
-## Contents
+- **Any game.** Metroidvania, RPG, soulslike, the DLC you never finished. You choose how much of the game to cover.
+- **The research is done for you.** Recommended order, points of no return, dialogue choices, item requirements, maps per area, with every source listed in the guide.
+- **Written for playing, not reading.** No spoilers, directions that match the game's camera, missables flagged before you can lose them, names exactly as the game shows them in your language.
+- **Yours to keep.** Static files on free hosting, works offline, progress saved on your device.
 
-- [Tour](#tour)
-- [Quick start](#quick-start)
-- [Install on your phone](#install-on-your-phone)
-- [Deploy to Vercel](#deploy-to-vercel)
-- [Add a new game with an AI agent](#add-a-new-game-with-an-ai-agent)
-- [How it works](#how-it-works)
-- [Guide format](#guide-format)
-- [Project layout](#project-layout)
-- [Scripts](#scripts)
-- [For AI agents](#for-ai-agents)
+## How it works
 
-## Tour
+```mermaid
+flowchart LR
+  U["You: 'Add a guide for Hollow Knight'"] --> S["Agent runs the add-game-guide skill"]
+  S --> R["Researches progression, missables and names"]
+  S --> M["fetch-maps downloads and optimizes maps"]
+  R --> J["Writes the guide JSON"]
+  M --> J
+  J --> V["validate-guides, tests and build"]
+  V --> P["Offline app on your phone"]
+```
+
+1. **Intake.** The skill asks a few quick questions: which part of the game, the language you play in, where to get maps, how to split sections. Or you say "use defaults".
+2. **Research.** It reads wikis, official sources and guides, and flags anything it couldn't confirm instead of guessing.
+3. **Maps.** `fetch-maps` downloads each area's map and converts it to WebP. If a site blocks it, the skill never fights the protection. It hands you a checklist of what to drop in by hand.
+4. **Guide.** It writes `src/data/games/<game>.<language>.json` following the [style rules](.claude/skills/add-game-guide/references/guide-style-rules.md).
+5. **Checks.** The task only counts as done when the guide validates, tests pass and the app builds.
+6. **Play.** Open the app, pick the game, start ticking things off.
+
+## Quick start
+
+You need [Bun](https://bun.sh) 1.3 or newer and an AI coding agent.
+
+```bash
+git clone <your-fork-url> companion-hub
+cd companion-hub
+bun install
+```
+
+Open the folder in your agent and ask for a guide:
+
+```text
+Add a guide for Hollow Knight. I play it in English.
+```
+
+Then see it:
+
+```bash
+bun run dev
+```
+
+Open http://localhost:5173. A demo guide, **Crypt Echoes**, is already there if you want to look around first.
+
+### Supported agents
+
+| Agent | How it picks up the workflow |
+| --- | --- |
+| Claude Code | Loads `add-game-guide` as a skill automatically |
+| Cursor, Codex and others | Read [`AGENTS.md`](AGENTS.md), which points to the same workflow |
+
+Claude Code is the one tested end to end today. Broader support is planned for the open source release.
+
+## The app your guide becomes
 
 <table>
   <tr>
@@ -46,7 +88,7 @@ Companion Hub turns a JSON file into a game guide you can actually use mid-sessi
     </td>
     <td width="33%" valign="top">
       <img src="docs/images/en/trackers.webp" alt="Trackers tab with missables radar and counters" /><br />
-      <b>Trackers.</b> Counters, collectible checklists and strategy notes, all defined in the guide. The missables radar lists everything you can still lose and jumps to its card.
+      <b>Trackers.</b> Counters, collectible checklists and strategy notes the skill created for this game. The missables radar lists everything you can still lose.
     </td>
     <td width="33%" valign="top">
       <img src="docs/images/en/atlas.webp" alt="Atlas tab with areas, highlights and connections" /><br />
@@ -60,7 +102,7 @@ Companion Hub turns a JSON file into a game guide you can actually use mid-sessi
     </td>
     <td width="33%" valign="top">
       <img src="docs/images/en/sync.webp" alt="Sync JSON dialog" /><br />
-      <b>Sync JSON.</b> Copy, download or paste your progress to move it between devices. Paste works even when the JSON sits inside a longer message.
+      <b>Sync JSON.</b> Copy, download or paste your progress to move it between devices.
     </td>
     <td width="33%" valign="top">
       <b>Also</b>
@@ -68,113 +110,43 @@ Companion Hub turns a JSON file into a game guide you can actually use mid-sessi
         <li>Search ignores accents and matches names in both languages.</li>
         <li>Filters for missables only and hiding finished cards.</li>
         <li>Deep links to any card or area.</li>
-        <li>App in English or Portuguese. Each guide follows the language you play the game in, so names match what's on screen.</li>
+        <li>App interface in English or Portuguese.</li>
       </ul>
     </td>
   </tr>
 </table>
 
-## Quick start
+## Put it on your phone
 
-You need [Bun](https://bun.sh) 1.3 or newer.
-
-```bash
-git clone <your-fork-url> companion-hub
-cd companion-hub
-bun install
-bun run dev
-```
-
-Open http://localhost:5173 and pick **Crypt Echoes**, the demo guide. To try it on your phone over Wi-Fi, run `bun run dev --host` and open the Network address it prints.
-
-## Install on your phone
-
-Offline mode and the home screen icon need HTTPS, so use a deployed copy.
-
-- **iPhone:** open the site in Safari, tap Share, then **Add to Home Screen**.
-- **Android:** open it in Chrome and tap **Install app**.
-
-When a new version ships, the app shows an **Update** button instead of swapping under you mid-game.
-
-## Deploy to Vercel
+Offline mode and the home screen icon need HTTPS, so deploy it first. It's free.
 
 1. Push the repo to GitHub.
-2. In Vercel, choose **Add New Project** and import it.
-3. Keep the defaults and deploy.
+2. In Vercel, choose **Add New Project**, import the repo and deploy with the defaults. `vercel.json` already sets Bun, validates every guide before building and adds the cache headers.
+3. **iPhone:** open the site in Safari, tap Share, then **Add to Home Screen**. **Android:** open it in Chrome and tap **Install app**.
 
-`vercel.json` already sets Bun, validates every guide before building, and adds the right cache headers. Every push to `main` deploys again.
+Every new guide you generate and push shows up on your phone after the next deploy. The app offers an **Update** button instead of swapping under you mid-game.
 
-## Add a new game with an AI agent
+## Under the hood
 
-The agent does the research, downloads the maps, writes the guide and checks that everything builds.
-
-**Claude Code.** Open the project and ask in plain words:
-
-```text
-Add a guide for Hollow Knight. I play it in English.
-```
-
-The `add-game-guide` skill asks a few quick questions first: which part of the game, the language you play in, where to get maps and how to split sections. Answer them, or say "use defaults".
-
-**Cursor, Codex and other agents.** They read [`AGENTS.md`](AGENTS.md), which points to the same workflow. Ask the same way.
-
-**When a site blocks map downloads,** the agent never fights the protection. It writes a checklist to `tasks/missing-maps-<game>.md`. Save those images in `public/maps/<game>/` with the listed names, then run `bun run validate-guides`.
-
-## How it works
-
-```mermaid
-flowchart LR
-  A["src/data/games/*.json"] -->|Zod schema| B["validate-guides"]
-  A -->|meta only, at build| C["Game list"]
-  A -->|one chunk per guide, on demand| D["Guide · Trackers · Atlas"]
-  D <-->|per game and language| E[("localStorage")]
-  E <-->|export and import| F["Sync JSON"]
-  G["public/maps/<game>/*.webp"] --> D
-  H["Service worker"] -.->|caches app, guides and opened maps| D
-```
-
-- Guides are plain JSON, validated by one Zod schema used by both the app and the CLI.
-- The game list only bundles each guide's `meta`. Full guides load when you open them.
-- Progress is saved per game and language under versioned keys, with migrations for future format changes. Removed cards drop out quietly when a guide is updated.
-- Routing uses the URL hash, so deep links work on any static host.
-
-## Guide format
-
-One file per game and language: `src/data/games/<game>.<language>.json`, for example `hollow-knight.en.json`.
-
-```jsonc
-{
-  "meta": { "slug": "hollow-knight", "title": "Hollow Knight", "language": "en", "version": "1.0.0",
-            "sectionTerm": "Area", "spoilerPolicy": "zero", "navigationStyle": "relative-2d" },
-  "sections": [{ "id": "s1-crossroads", "order": 1, "title": "Forgotten Crossroads", "cards": [
-    { "id": "c-first-bench", "title": "Rest at the first bench", "areaLabel": "Dirtmouth",
-      "summary": "Head right into the well and rest.", "missable": false,
-      "details": { "whereToGo": "...", "steps": ["..."], "tips": ["..."] } }
-  ] }],
-  "trackers": [{ "id": "t-mask-shards", "type": "counter", "title": "Mask Shards", "target": 16 }],
-  "atlas": [{ "id": "dirtmouth", "name": "Dirtmouth", "image": "dirtmouth.webp", "highlights": [] }]
-}
-```
-
-- Full schema: [`src/types/guide.schema.ts`](src/types/guide.schema.ts).
-- Writing rules for cards that stay readable mid-game: [`guide-style-rules.md`](.claude/skills/add-game-guide/references/guide-style-rules.md).
-- A complete example: [`example-demo.en.json`](src/data/games/example-demo.en.json).
-
-> **Never rename an ID once people use a guide.** Progress is saved by ID.
+- **Guides are data.** One JSON file per game and language, checked by a single Zod schema shared by the app and the CLI. Schema: [`src/types/guide.schema.ts`](src/types/guide.schema.ts). Full example: [`example-demo.en.json`](src/data/games/example-demo.en.json).
+- **Loads only what you open.** The game list bundles each guide's `meta`. A full guide loads when you pick it.
+- **Progress is safe across guide updates.** Saved per game and language under versioned keys with migrations. IDs are permanent, so regenerating or extending a guide keeps what you already ticked.
+- **Works on any static host.** Hash routing, so deep links need no server rules.
+- **Offline by default.** A service worker caches the app and every guide, and keeps each map after its first view.
 
 ## Project layout
 
 ```text
+.claude/skills/add-game-guide/   The skill: workflow and style rules
+scripts/                         validate-guides, fetch-maps, generate-icons
+src/data/games/                  Generated guides, picked up automatically
+public/maps/                     Map images per game
 src/
-  components/      React UI: tabs, cards, dialogs, map viewer
-  data/games/      Guide JSON files, picked up automatically
-  hooks/           useGameProgress: saved progress with debounced writes
-  i18n/            UI strings in English and Portuguese
-  lib/             Pure logic with tests: storage, filters, routing, pan and zoom
-  types/           Zod schemas for guides and saved progress
-public/maps/       Map images per game
-scripts/           validate-guides, fetch-maps, generate-icons
-.claude/skills/    add-game-guide workflow and style rules
+  components/                    React UI: tabs, cards, dialogs, map viewer
+  hooks/                         useGameProgress: saved progress
+  i18n/                          UI strings in English and Portuguese
+  lib/                           Pure logic with tests: storage, filters, routing, zoom
+  types/                         Zod schemas for guides and saved progress
 ```
 
 ## Scripts
@@ -193,4 +165,4 @@ scripts/           validate-guides, fetch-maps, generate-icons
 
 ## For AI agents
 
-Start with [`AGENTS.md`](AGENTS.md). It has the commands, conventions and the rules that protect saved progress. To add or update a guide, follow [`SKILL.md`](.claude/skills/add-game-guide/SKILL.md) step by step. A change is done when `bun run validate-guides`, `bun run test`, `bun run lint` and `bun run build` all pass.
+Start with [`AGENTS.md`](AGENTS.md): commands, conventions and the rules that protect saved progress. To generate or update a guide, follow [`SKILL.md`](.claude/skills/add-game-guide/SKILL.md) step by step. Done means `bun run validate-guides`, `bun run test`, `bun run lint` and `bun run build` all pass.
