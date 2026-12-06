@@ -4,7 +4,7 @@ import { normalize } from "../lib/filterCards.ts";
 import { type AtlasArea, type Guide, mapUrl } from "../types/guide.schema.ts";
 import { MapViewerModal } from "./MapViewerModal.tsx";
 
-type Props = { guide: Guide; focusAreaId?: string };
+type Props = { guide: Guide; focusAreaId?: string | undefined };
 
 const HIGHLIGHT_ICONS: Record<AtlasArea["highlights"][number]["kind"], string> = {
   save: "💾",

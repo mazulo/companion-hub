@@ -8,7 +8,7 @@ import { GuideCard } from "./GuideCard.tsx";
 type Props = {
   guide: Guide;
   game: GameProgress;
-  focusCardId?: string;
+  focusCardId?: string | undefined;
   onOpenMap: (areaId: string) => void;
 };
 

@@ -8,11 +8,11 @@ type Props = {
   subtasksDone: Record<string, boolean>;
   open: boolean;
   highlighted: boolean;
-  mapAreaName?: string;
+  mapAreaName?: string | undefined;
   onToggleOpen: () => void;
   onToggleDone: () => void;
   onToggleSubtask: (subtaskId: string) => void;
-  onOpenMap?: () => void;
+  onOpenMap?: (() => void) | undefined;
 };
 
 export function GuideCard(props: Props) {
