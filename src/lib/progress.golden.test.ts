@@ -6,7 +6,8 @@ import savedV1 from "./__fixtures__/progress-v1.json";
 import { applyImport, buildExport, type KeyValueStorage, readProgress, storageKey } from "./progressStore.ts";
 
 // Pins how real saved progress behaves. These must keep passing unchanged through the refactor.
-const guide = guideSchema.parse(demo);
+// Pinned so these tests do not change when the demo guide gets a new version.
+const guide = guideSchema.parse({ ...demo, meta: { ...demo.meta, version: "1.0.0" } });
 const key = "example-demo.pt-BR";
 const raw = JSON.stringify(savedV1);
 

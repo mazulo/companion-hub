@@ -4,13 +4,18 @@
     "title": "Crypt Echoes (Demo)",
     "subtitle": "Fictional Metroidvania to try the app",
     "language": "en",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "sectionTerm": "Stage",
     "spoilerPolicy": "zero",
     "navigationStyle": "relative-2d",
     "themeAccent": "amber",
     "isDemo": true,
-    "sources": [{ "label": "Companion Hub sample guide", "url": "https://example.com/companion-hub-demo" }]
+    "sources": [
+      {
+        "label": "Companion Hub sample guide",
+        "url": "https://example.com/companion-hub-demo"
+      }
+    ]
   },
   "sections": [
     {
@@ -71,9 +76,20 @@
             "tips": ["Have at least 150 coins before climbing up."]
           },
           "subtasks": [
-            { "id": "st-market-lantern", "label": "Lantern" },
-            { "id": "st-market-map", "label": "Area map", "note": "Optional, 40 coins" },
-            { "id": "st-market-key", "label": "Simple key", "note": "Opens the Gate chest" }
+            {
+              "id": "st-market-lantern",
+              "label": "Lantern"
+            },
+            {
+              "id": "st-market-map",
+              "label": "Area map",
+              "note": "Optional, 40 coins"
+            },
+            {
+              "id": "st-market-key",
+              "label": "Simple key",
+              "note": "Opens the Gate chest"
+            }
           ]
         }
       ]
@@ -94,7 +110,8 @@
           "details": {
             "whereToGo": "Go back to the Sunken Gate. Drop down left of the broken bridge.",
             "steps": ["Use the simple key on the chest.", "Take the Mask Shard."]
-          }
+          },
+          "optional": true
         },
         {
           "id": "c-elevator",
@@ -122,9 +139,18 @@
             "steps": ["Talk to him three times.", "Hand in each relic separately."]
           },
           "subtasks": [
-            { "id": "st-relic-1", "label": "Relic 1" },
-            { "id": "st-relic-2", "label": "Relic 2" },
-            { "id": "st-relic-3", "label": "Relic 3" }
+            {
+              "id": "st-relic-1",
+              "label": "Relic 1"
+            },
+            {
+              "id": "st-relic-2",
+              "label": "Relic 2"
+            },
+            {
+              "id": "st-relic-3",
+              "label": "Relic 3"
+            }
           ]
         }
       ]
@@ -144,9 +170,21 @@
       "type": "checklist",
       "title": "Hidden paintings",
       "items": [
-        { "id": "ci-painting-gate", "label": "Gate painting", "hint": "Behind the waterfall, to the left" },
-        { "id": "ci-painting-halls", "label": "Halls painting", "hint": "Secret room above the Warden" },
-        { "id": "ci-painting-market", "label": "Market painting", "hint": "Above the shop, use the dash" }
+        {
+          "id": "ci-painting-gate",
+          "label": "Gate painting",
+          "hint": "Behind the waterfall, to the left"
+        },
+        {
+          "id": "ci-painting-halls",
+          "label": "Halls painting",
+          "hint": "Secret room above the Warden"
+        },
+        {
+          "id": "ci-painting-market",
+          "label": "Market painting",
+          "hint": "Above the shop, use the dash"
+        }
       ]
     },
     {
@@ -154,8 +192,14 @@
       "type": "notes",
       "title": "Strategy",
       "entries": [
-        { "title": "Priority upgrade", "body": "Upgrade the sword before buying charms." },
-        { "title": "Economy", "body": "Flying enemies drop double coins." }
+        {
+          "title": "Priority upgrade",
+          "body": "Upgrade the sword before buying charms."
+        },
+        {
+          "title": "Economy",
+          "body": "Flying enemies drop double coins."
+        }
       ]
     }
   ],
@@ -166,10 +210,21 @@
       "originalName": "Portão Submerso",
       "region": "Surface",
       "image": "sunken-gate.svg",
-      "connections": { "right": ["Ember Halls"], "down": ["Hollow Market"] },
+      "connections": {
+        "right": ["Ember Halls"],
+        "down": ["Hollow Market"]
+      },
       "highlights": [
-        { "kind": "save", "label": "Stone bench", "note": "Past the statue" },
-        { "kind": "item", "label": "Locked chest", "note": "Under the bridge" }
+        {
+          "kind": "save",
+          "label": "Stone bench",
+          "note": "Past the statue"
+        },
+        {
+          "kind": "item",
+          "label": "Locked chest",
+          "note": "Under the bridge"
+        }
       ]
     },
     {
@@ -178,8 +233,19 @@
       "originalName": "Salões de Brasa",
       "region": "Surface",
       "image": "ember-halls.svg",
-      "connections": { "left": ["Sunken Gate"] },
-      "highlights": [{ "kind": "boss", "label": "Ember Warden" }, { "kind": "item", "label": "Dash Cloak" }]
+      "connections": {
+        "left": ["Sunken Gate"]
+      },
+      "highlights": [
+        {
+          "kind": "boss",
+          "label": "Ember Warden"
+        },
+        {
+          "kind": "item",
+          "label": "Dash Cloak"
+        }
+      ]
     },
     {
       "id": "hollow-market",
@@ -187,11 +253,42 @@
       "originalName": "Mercado Oco",
       "region": "Underground",
       "image": "hollow-market.svg",
-      "connections": { "up": ["Sunken Gate"], "other": ["Elevator to the bottom"] },
+      "connections": {
+        "up": ["Sunken Gate"],
+        "other": ["Elevator to the bottom"]
+      },
       "highlights": [
-        { "kind": "shop", "label": "Merchant", "note": "Leaves after the elevator" },
-        { "kind": "npc", "label": "Relic hunter" }
+        {
+          "kind": "shop",
+          "label": "Merchant",
+          "note": "Leaves after the elevator"
+        },
+        {
+          "kind": "npc",
+          "label": "Relic hunter"
+        }
       ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "cp-got-dash",
+      "title": "Got the Dash Cloak",
+      "hint": "You beat the Ember Warden.",
+      "doneCards": ["c-first-bench", "c-dash-cloak"]
+    },
+    {
+      "id": "cp-lantern",
+      "title": "Bought the lantern",
+      "hint": "You climbed to the merchant's shop.",
+      "doneSections": ["s1-awakening"]
+    },
+    {
+      "id": "cp-descended",
+      "title": "Took the elevator down",
+      "hint": "The Hollow Market is closed behind you.",
+      "doneSections": ["s1-awakening"],
+      "doneCards": ["c-gate-chest", "c-elevator"]
     }
   ]
 }

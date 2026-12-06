@@ -4,13 +4,18 @@
     "title": "Ecos da Cripta (Demo)",
     "subtitle": "Metroidvania fictício para testar o app",
     "language": "pt-BR",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "sectionTerm": "Etapa",
     "spoilerPolicy": "zero",
     "navigationStyle": "relative-2d",
     "themeAccent": "amber",
     "isDemo": true,
-    "sources": [{ "label": "Guia de exemplo do Companion Hub", "url": "https://example.com/companion-hub-demo" }]
+    "sources": [
+      {
+        "label": "Guia de exemplo do Companion Hub",
+        "url": "https://example.com/companion-hub-demo"
+      }
+    ]
   },
   "sections": [
     {
@@ -71,9 +76,20 @@
             "tips": ["Tenha pelo menos 150 moedas antes de subir."]
           },
           "subtasks": [
-            { "id": "st-market-lantern", "label": "Lanterna" },
-            { "id": "st-market-map", "label": "Mapa da área", "note": "Opcional, 40 moedas" },
-            { "id": "st-market-key", "label": "Chave simples", "note": "Abre o baú do Portão" }
+            {
+              "id": "st-market-lantern",
+              "label": "Lanterna"
+            },
+            {
+              "id": "st-market-map",
+              "label": "Mapa da área",
+              "note": "Opcional, 40 moedas"
+            },
+            {
+              "id": "st-market-key",
+              "label": "Chave simples",
+              "note": "Abre o baú do Portão"
+            }
           ]
         }
       ]
@@ -94,7 +110,8 @@
           "details": {
             "whereToGo": "Volte ao Portão Submerso. Desça pela esquerda da ponte quebrada.",
             "steps": ["Use a chave simples no baú.", "Pegue o Fragmento de Máscara."]
-          }
+          },
+          "optional": true
         },
         {
           "id": "c-elevator",
@@ -122,9 +139,18 @@
             "steps": ["Fale com ele três vezes.", "Entregue cada relíquia separadamente."]
           },
           "subtasks": [
-            { "id": "st-relic-1", "label": "Relíquia 1" },
-            { "id": "st-relic-2", "label": "Relíquia 2" },
-            { "id": "st-relic-3", "label": "Relíquia 3" }
+            {
+              "id": "st-relic-1",
+              "label": "Relíquia 1"
+            },
+            {
+              "id": "st-relic-2",
+              "label": "Relíquia 2"
+            },
+            {
+              "id": "st-relic-3",
+              "label": "Relíquia 3"
+            }
           ]
         }
       ]
@@ -144,9 +170,21 @@
       "type": "checklist",
       "title": "Quadros escondidos",
       "items": [
-        { "id": "ci-painting-gate", "label": "Quadro do Portão", "hint": "Atrás da cachoeira, à esquerda" },
-        { "id": "ci-painting-halls", "label": "Quadro dos Salões", "hint": "Sala secreta acima do Guardião" },
-        { "id": "ci-painting-market", "label": "Quadro do Mercado", "hint": "Acima da loja, use o dash" }
+        {
+          "id": "ci-painting-gate",
+          "label": "Quadro do Portão",
+          "hint": "Atrás da cachoeira, à esquerda"
+        },
+        {
+          "id": "ci-painting-halls",
+          "label": "Quadro dos Salões",
+          "hint": "Sala secreta acima do Guardião"
+        },
+        {
+          "id": "ci-painting-market",
+          "label": "Quadro do Mercado",
+          "hint": "Acima da loja, use o dash"
+        }
       ]
     },
     {
@@ -154,8 +192,14 @@
       "type": "notes",
       "title": "Estratégia",
       "entries": [
-        { "title": "Upgrade prioritário", "body": "Melhore a espada antes de comprar amuletos." },
-        { "title": "Economia", "body": "Inimigos voadores dão o dobro de moedas." }
+        {
+          "title": "Upgrade prioritário",
+          "body": "Melhore a espada antes de comprar amuletos."
+        },
+        {
+          "title": "Economia",
+          "body": "Inimigos voadores dão o dobro de moedas."
+        }
       ]
     }
   ],
@@ -166,10 +210,21 @@
       "originalName": "Sunken Gate",
       "region": "Superfície",
       "image": "sunken-gate.svg",
-      "connections": { "right": ["Salões de Brasa"], "down": ["Mercado Oco"] },
+      "connections": {
+        "right": ["Salões de Brasa"],
+        "down": ["Mercado Oco"]
+      },
       "highlights": [
-        { "kind": "save", "label": "Banco de pedra", "note": "Depois da estátua" },
-        { "kind": "item", "label": "Baú trancado", "note": "Embaixo da ponte" }
+        {
+          "kind": "save",
+          "label": "Banco de pedra",
+          "note": "Depois da estátua"
+        },
+        {
+          "kind": "item",
+          "label": "Baú trancado",
+          "note": "Embaixo da ponte"
+        }
       ]
     },
     {
@@ -178,8 +233,19 @@
       "originalName": "Ember Halls",
       "region": "Superfície",
       "image": "ember-halls.svg",
-      "connections": { "left": ["Portão Submerso"] },
-      "highlights": [{ "kind": "boss", "label": "Guardião de Brasa" }, { "kind": "item", "label": "Capa do Dash" }]
+      "connections": {
+        "left": ["Portão Submerso"]
+      },
+      "highlights": [
+        {
+          "kind": "boss",
+          "label": "Guardião de Brasa"
+        },
+        {
+          "kind": "item",
+          "label": "Capa do Dash"
+        }
+      ]
     },
     {
       "id": "hollow-market",
@@ -187,11 +253,42 @@
       "originalName": "Hollow Market",
       "region": "Subsolo",
       "image": "hollow-market.svg",
-      "connections": { "up": ["Portão Submerso"], "other": ["Elevador para o fundo"] },
+      "connections": {
+        "up": ["Portão Submerso"],
+        "other": ["Elevador para o fundo"]
+      },
       "highlights": [
-        { "kind": "shop", "label": "Mercadora", "note": "Vai embora após o elevador" },
-        { "kind": "npc", "label": "Caçador de relíquias" }
+        {
+          "kind": "shop",
+          "label": "Mercadora",
+          "note": "Vai embora após o elevador"
+        },
+        {
+          "kind": "npc",
+          "label": "Caçador de relíquias"
+        }
       ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "cp-got-dash",
+      "title": "Peguei a Capa do Dash",
+      "hint": "Você derrotou o Guardião de Brasa.",
+      "doneCards": ["c-first-bench", "c-dash-cloak"]
+    },
+    {
+      "id": "cp-lantern",
+      "title": "Comprei a lanterna",
+      "hint": "Você subiu até a loja da mercadora.",
+      "doneSections": ["s1-awakening"]
+    },
+    {
+      "id": "cp-descended",
+      "title": "Desci o elevador",
+      "hint": "O Mercado Oco ficou fechado pra trás.",
+      "doneSections": ["s1-awakening"],
+      "doneCards": ["c-gate-chest", "c-elevator"]
     }
   ]
 }

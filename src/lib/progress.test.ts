@@ -14,7 +14,8 @@ import {
   writeProgress,
 } from "./progressStore.ts";
 
-const guide = guideSchema.parse(demo);
+// Pinned so these tests do not change when the demo guide gets a new version.
+const guide = guideSchema.parse({ ...demo, meta: { ...demo.meta, version: "1.0.0" } });
 const key = "example-demo.pt-BR";
 const lantern = guide.sections[0]!.cards[2]!;
 
