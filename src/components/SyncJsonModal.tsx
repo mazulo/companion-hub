@@ -13,10 +13,7 @@ type Props = { guide: Guide; game: GameProgress; open: boolean; onClose: () => v
 
 const allKeys = () => guideMetas.map(guideKey);
 
-function parseExport(value: unknown): ExportFile | null {
-  const result = exportFileSchema.safeParse(value);
-  return result.success ? result.data : null;
-}
+const parseExport = (value: unknown): ExportFile | null => exportFileSchema.safeParse(value).data ?? null;
 
 export function SyncJsonModal({ guide, game, open, onClose }: Props) {
   const { t } = useLocale();
