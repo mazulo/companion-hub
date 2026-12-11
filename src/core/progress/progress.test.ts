@@ -79,13 +79,13 @@ describe("progressStore", () => {
 });
 
 describe("progressActions", () => {
-  it("auto-completes the parent once all subtasks are done, and keeps it reversible", () => {
+  it("auto-completes the parent once all subtasks are done, and unchecks it when one is unchecked", () => {
     let data = emptyProgress();
     for (const sub of lantern.subtasks!) data = toggleSubtask(data, lantern, sub.id);
     expect(data.cards[lantern.id]).toBe(true);
 
-    data = { ...data, cards: { ...data.cards, [lantern.id]: false } };
     data = toggleSubtask(data, lantern, "st-market-map");
+    expect(data.cards[lantern.id]).toBe(false);
     data = toggleSubtask(data, lantern, "st-market-map");
     expect(data.cards[lantern.id]).toBe(true);
   });

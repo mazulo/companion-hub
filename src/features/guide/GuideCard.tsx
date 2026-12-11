@@ -40,7 +40,7 @@ export function GuideCard({ card, open, highlighted, mapAreaName, onToggleOpen, 
           type="checkbox"
           className="mt-0.5 size-6 shrink-0 cursor-pointer accent-emerald-done"
           checked={done}
-          onChange={() => store.update((d) => toggleCard(d, card.id))}
+          onChange={() => store.update((d) => toggleCard(d, card))}
           aria-label={t.guide.markDone(card.title)}
         />
         <button

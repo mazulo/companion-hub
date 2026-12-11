@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { KeyValueStorage } from "@/core/progress/repository.ts";
 import demo from "@/data/games/example-demo.en.json";
@@ -67,7 +67,7 @@ describe("GuideTab", () => {
     expect(checkbox.checked).toBe(true);
   });
 
-  it("auto-completes the parent card once all subtasks are checked, and stays reversible", () => {
+  it("syncs parent card and subtasks when toggling either side", () => {
     render(
       <LocaleProvider>
         <ProgressStoreProvider guide={guide} storage={memory()}>
@@ -95,12 +95,26 @@ describe("GuideTab", () => {
     expect(screen.getByText("3/3")).toBeTruthy();
     expect(parent.checked).toBe(true);
 
-    // Parent completion remains reversible without unchecking subtasks.
-    fireEvent.click(parent);
+    // Unchecking any subtask unchecks the parent card.
+    fireEvent.click(sub2);
+    expect(screen.getByText("2/3")).toBeTruthy();
     expect(parent.checked).toBe(false);
+
+    // Checking the parent card checks all remaining subtasks.
+    fireEvent.click(parent);
+    expect(screen.getByText("3/3")).toBeTruthy();
+    expect(parent.checked).toBe(true);
     expect(sub1.checked).toBe(true);
     expect(sub2.checked).toBe(true);
     expect(sub3.checked).toBe(true);
+
+    // Unchecking the parent card when all subtasks are checked clears all subtasks.
+    fireEvent.click(parent);
+    expect(within(parent.closest("article")!).getByText("0/3")).toBeTruthy();
+    expect(parent.checked).toBe(false);
+    expect(sub1.checked).toBe(false);
+    expect(sub2.checked).toBe(false);
+    expect(sub3.checked).toBe(false);
   });
 
   it("shows Continue here once progress exists and opens the next open card", () => {

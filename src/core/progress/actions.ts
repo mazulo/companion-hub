@@ -1,21 +1,50 @@
 import type { Card } from "@/types/guide.schema.ts";
 import type { ProgressData } from "@/types/progress.schema.ts";
 
-export function toggleCard(data: ProgressData, cardId: string): ProgressData {
-  return { ...data, cards: { ...data.cards, [cardId]: !data.cards[cardId] } };
+/**
+ * Toggles a card. Checking a card with subtasks marks all its subtasks done.
+ * Unchecking it clears its subtasks only when all of them were checked;
+ * partial subtask progress is kept as-is.
+ */
+export function toggleCard(data: ProgressData, card: string | Card): ProgressData {
+  const cardId = typeof card === "string" ? card : card.id;
+  const nextDone = !data.cards[cardId];
+  const cards = { ...data.cards, [cardId]: nextDone };
+  const ids = typeof card === "string" ? [] : (card.subtasks?.map((t) => t.id) ?? []);
+  if (ids.length === 0) return { ...data, cards };
+
+  if (nextDone) {
+    const subtasks = { ...data.subtasks };
+    for (const id of ids) subtasks[id] = true;
+    return { ...data, cards, subtasks };
+  }
+
+  if (ids.every((id) => data.subtasks[id])) {
+    const subtasks = { ...data.subtasks };
+    for (const id of ids) subtasks[id] = false;
+    return { ...data, cards, subtasks };
+  }
+
+  return { ...data, cards };
 }
 
 /**
- * Toggles a subtask. When this click completes the last open subtask, the parent card
- * is marked done too. The parent stays independent after that, so the user can uncheck it.
+ * Toggles a subtask. Completing the last open subtask marks the parent card done;
+ * unchecking any subtask on a done card unchecks the parent card too.
  */
 export function toggleSubtask(data: ProgressData, card: Card, subtaskId: string): ProgressData {
-  const subtasks = { ...data.subtasks, [subtaskId]: !data.subtasks[subtaskId] };
+  const nextChecked = !data.subtasks[subtaskId];
+  const subtasks = { ...data.subtasks, [subtaskId]: nextChecked };
   const ids = card.subtasks?.map((t) => t.id) ?? [];
-  const wasComplete = ids.every((id) => data.subtasks[id]);
-  const isComplete = ids.length > 0 && ids.every((id) => subtasks[id]);
-  const cards = !wasComplete && isComplete ? { ...data.cards, [card.id]: true } : data.cards;
-  return { ...data, subtasks, cards };
+  if (ids.length === 0) return { ...data, subtasks };
+
+  if (nextChecked && ids.every((id) => subtasks[id])) {
+    return { ...data, subtasks, cards: { ...data.cards, [card.id]: true } };
+  }
+  if (!nextChecked && data.cards[card.id]) {
+    return { ...data, subtasks, cards: { ...data.cards, [card.id]: false } };
+  }
+  return { ...data, subtasks };
 }
 
 export function setCounter(data: ProgressData, trackerId: string, value: number): ProgressData {
