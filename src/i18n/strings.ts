@@ -7,13 +7,17 @@ export type { Strings };
 
 export const STRINGS: Record<Locale, Strings> = { "pt-BR": ptBR, en };
 
+export function matchLocale(tag: string): Locale | undefined {
+  const exact = LOCALES.find((l) => l.toLowerCase() === tag.toLowerCase());
+  if (exact) return exact;
+  const base = tag.split("-")[0]?.toLowerCase();
+  return LOCALES.find((l) => l.split("-")[0]?.toLowerCase() === base);
+}
+
 export function pickLocale(preferred: readonly string[]): Locale {
   for (const tag of preferred) {
-    const exact = LOCALES.find((l) => l.toLowerCase() === tag.toLowerCase());
-    if (exact) return exact;
-    const base = tag.split("-")[0]?.toLowerCase();
-    const partial = LOCALES.find((l) => l.split("-")[0]?.toLowerCase() === base);
-    if (partial) return partial;
+    const match = matchLocale(tag);
+    if (match) return match;
   }
   return "en";
 }

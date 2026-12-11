@@ -5,7 +5,7 @@ import { AtlasTab } from "@/features/atlas/AtlasTab.tsx";
 import { GuideTab } from "@/features/guide/GuideTab.tsx";
 import { TrackersTab } from "@/features/trackers/TrackersTab.tsx";
 import { ProgressStoreProvider, useProgress } from "@/hooks/ProgressStoreContext.tsx";
-import { useLocale } from "@/i18n/LocaleProvider.tsx";
+import { LocaleOverride, useLocale } from "@/i18n/LocaleProvider.tsx";
 import type { Guide } from "@/types/guide.schema.ts";
 import { Button } from "@/ui/Button.tsx";
 import { AppHeader } from "./AppHeader.tsx";
@@ -37,9 +37,11 @@ export function GameView({ route, navigate }: Props) {
     return <p className="p-6 text-center text-gray-400">{t.loading}</p>;
   }
   return (
-    <ProgressStoreProvider guide={loaded.guide}>
-      <LoadedGame guide={loaded.guide} route={route} navigate={navigate} />
-    </ProgressStoreProvider>
+    <LocaleOverride language={loaded.guide.meta.language}>
+      <ProgressStoreProvider guide={loaded.guide}>
+        <LoadedGame guide={loaded.guide} route={route} navigate={navigate} />
+      </ProgressStoreProvider>
+    </LocaleOverride>
   );
 }
 
