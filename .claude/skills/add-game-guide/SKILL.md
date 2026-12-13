@@ -23,7 +23,7 @@ Pick the slug: lowercase with hyphens, from the game's English title, like `holl
 
 ## 2. Research
 
-1. Find progression guides, recommended area or boss order, missable quests and items, points of no return, and the localized names of areas, items and NPCs.
+1. Find progression guides, recommended area or boss order, area-by-area item/gear/NPC lists (so notable pickups like charms, tools, relics, merchants and side quests are not skipped for the requested scope), exact area transitions and hidden entrances, missable quests and items, points of no return, and the localized names of areas, items and NPCs.
 2. Prefer game wikis, official sources and well-rated Steam guides. Keep every URL you use: list them in `meta.sources`, and in `sections[].sources` when a section leans on one page.
 3. When sources disagree or a detail rests on a single weak source, keep the card and set `needsVerification: true`. Never invent steps.
 
@@ -52,7 +52,7 @@ Pick the slug: lowercase with hyphens, from the game's English title, like `holl
 
 1. Create `src/data/games/<slug>.<language>.json`. Copy the shape of `src/data/games/example-demo.en.json`.
 2. Fill `meta`: `version` starts at `1.0.0`. Leave `isDemo` out.
-3. Follow `references/guide-style-rules.md` for every card, tracker, atlas area and checkpoint. Include a truly comprehensive `details.walkthrough` (self-contained, multi-section prose covering exact entry routes, landmarks, room-by-room navigation, puzzle inputs and boss tactics — never a short paraphrase of `steps`) on every multi-area quest, dungeon, puzzle, boss fight or tricky route.
+3. Follow `references/guide-style-rules.md` for every card, tracker, atlas area and checkpoint. Never teleport between cards or steps (always state the exact physical exit, hidden wall or fast-travel bridge), avoid cramming multiple full zones into one card or writing vague "Explore <area>" subtasks, and include a truly comprehensive `details.walkthrough` (self-contained, multi-section prose covering exact entry routes, landmarks, room-by-room pickups/NPCs, puzzle inputs and boss tactics — never a short paraphrase of `steps`) on every multi-area quest, dungeon, puzzle, boss fight or tricky route.
 4. Always add `checkpoints`, 5 to 15 per guide, even when the player starts fresh. Mark side content with `optional: true`.
 5. Updating an existing guide: bump the patch number of `meta.version` for fixes and the minor number for new content. Keep every existing ID and only add new ones. Removing a card is fine; its saved progress is dropped on the next load. Checkpoint IDs never change either, and a removed card must also be removed from every checkpoint that lists it.
 

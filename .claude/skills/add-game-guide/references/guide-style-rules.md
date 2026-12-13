@@ -20,26 +20,29 @@ With `spoilerPolicy: "zero"`, the default:
 
 `minimal` allows naming upcoming areas and bosses. `full` allows story context.
 
-## Directions
+## Directions and continuity (no teleporting)
 
 - `navigationStyle: "relative-2d"` for side-scrollers and Metroidvanias: left, right, up, down, plus visible landmarks. Never north, south, east or west.
 - `"cardinal"` only when the game has a compass or a map with cardinal labels.
 - `"landmarks"` for 3D games without a compass: "past the broken bridge, toward the red tower".
+- **Card-to-card bridge:** every card's `whereToGo` must explicitly connect from where the previous card ended (exact fast-travel point, bench/save, or exit sequence to reach this card's start). Never leave the player wondering how to get from Card A's end to Card B's start.
+- **Step-to-step bridge (no teleporting):** never jump from landmark A in one step to area B in the next without stating the physical route between them. If entering the next zone requires climbing from a specific bench, taking an upper-left exit, breaking a hidden wall, or using a specific ability, state it explicitly in both `steps` and `walkthrough`.
 
 ## Cards
 
+- **Granularity:** keep one major area, sub-zone, dungeon or questline per card. Never compress 2–3 distinct full zones (for example an exploration zone + a maze + a dungeon + a boss) into one crammed card — split them so each card can cover real landmarks, transitions and pickups instead of hand-waving "explore the area".
 - **title:** short imperative, under 40 characters. "Get the Dash Cloak".
 - **summary:** one line, under 140 characters. What to do, not how.
-- **whereToGo:** start point and route in one or two sentences, with landmarks.
-- **steps:** one action per step, in exact order, 2 to 6 steps. Short sentences. Include required dialogue choices.
+- **whereToGo:** start point (bridged from the previous card) and route in one or two sentences, with concrete landmarks and exits.
+- **steps:** one action per step, in exact order, 2 to 6 steps. Short sentences. Include required dialogue choices and exact physical transitions (exits, hidden walls, elevators) between landmarks.
 - **tips:** only real gotchas. Gold or item requirements, things that only appear later, enemies that respawn, softlocks. Leave it out instead of writing filler.
-- **walkthrough:** optional long-form, self-contained walkthrough opened in the reader pane/sheet when the player wants full detail or gets stuck. Add it on every multi-area quest, dungeon, puzzle, boss encounter, or tricky route. **Never paraphrase `whereToGo` + `steps` into 1–2 short paragraphs** — if a player gets the same information from the summary bullets, the walkthrough failed. Write comprehensive IGN/GameFAQs-grade prose (typically 250–600 words, or longer for multi-area cards) broken into `### Subheading` sections per area, leg or phase, using blank lines (`\n\n`) between paragraphs, `**bold**` for landmarks/items/NPCs, and `- ` bullet lists where helpful. Cover all four layers:
-  1. **Approach and entry:** exact starting bench/save/room and every turn, exit or hazard to reach the target zone (never skip travel from the prior area).
-  2. **Room-by-room route and pickups:** concrete visual landmarks, benches/saves, shortcuts, locked doors, hidden walls, NPCs and important items along the path.
+- **walkthrough:** optional long-form, self-contained walkthrough opened in the reader modal/sheet when the player wants full detail or gets stuck. Add it on every multi-area quest, dungeon, puzzle, boss encounter, or tricky route. **Never paraphrase `whereToGo` + `steps` into 1–2 short paragraphs** — if a player gets the same information from the summary bullets, the walkthrough failed. Write comprehensive IGN/GameFAQs-grade prose (typically 250–600 words, or longer for multi-area cards) broken into `### Subheading` sections per area, leg or phase, using blank lines (`\n\n`) between paragraphs, `**bold**` for landmarks/items/NPCs, and `- ` bullet lists where helpful. Cover all four layers:
+  1. **Approach and entry:** exact starting bench/save/room from the previous card and every turn, exit, hidden wall or hazard to reach the target zone (never skip travel from the prior area).
+  2. **Room-by-room route and pickups:** concrete visual landmarks, benches/saves, shortcuts, locked doors, hidden walls, NPCs, merchants, tools/charms/gear and collectibles along the path (never leave notable zone pickups unmentioned).
   3. **Mechanics, puzzles and combat:** exact puzzle solutions/inputs, boss attack telegraphs and safe punish windows, dialogue choices, and gear/prep advice.
-  4. **Exit and aftermath:** what unlocks, where the exit connects, and what to check before leaving.
+  4. **Exit and aftermath:** exact exit/transition out of the zone, what unlocks, where it connects next, and what to check before leaving.
   Must still obey `spoilerPolicy` and `navigationStyle`.
-- Split a card that needs more than 6 steps.
+- Split a card that needs more than 6 steps or spans multiple full zones.
 - Write in your own words. Never paste paragraphs directly from a wiki.
 
 ## Missables
@@ -51,7 +54,7 @@ With `spoilerPolicy: "zero"`, the default:
 
 ## Subtasks
 
-Use `subtasks` for dense places: hubs, towns, shops, dungeons with several pickups, NPCs that need several visits. One subtask per thing to collect or do, short label, optional `note` with cost or condition.
+Use `subtasks` for dense places: hubs, towns, shops, dungeons with several pickups, NPCs that need several visits. One subtask per concrete thing to collect or do (exact item, tool, charm, key, bench, NPC, or quest trigger), short label, optional `note` with cost, location hint or `"Optional"`. Never write vague catch-all subtasks like "Explore <area>" — name the actual items, NPCs and unlocks inside that area so nothing notable gets missed.
 
 ## Trackers
 

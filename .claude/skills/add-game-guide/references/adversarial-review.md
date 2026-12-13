@@ -25,7 +25,11 @@ Do not pass the drafting conversation or explanations of why choices were made.
 
 1. **Factual and progression accuracy.** Cross-check boss order, area transitions, quest prerequisites, puzzle solutions, and exact localized vs original names against a **second independent source** (not just the URLs already in `meta.sources`). Flag any card that assumes an item, key or ability obtained later.
 2. **Missables and points of no return.** Verify every missable card sits *before* its point of no return, no missable carries `optional: true`, and no well-known missable quest, trophy or item was left out.
-3. **Stuck-player and walkthrough depth test.** Read each card's `whereToGo`, `steps`, `subtasks` and `walkthrough` as a blind player with no wiki open. Flag vague directions (such as "find the NPC across 3 areas" without exact spots/triggers), steps that contradict subtasks, dense cards missing a `walkthrough`, or **thin walkthroughs** that merely paraphrase `steps` in 1–2 short paragraphs, skip how to travel between areas (e.g. jumping straight to the second zone of a multi-area card), or omit concrete landmarks, puzzle inputs or boss tactics.
+3. **Stuck-player, no-teleport and walkthrough depth test.** Read each card's `whereToGo`, `steps`, `subtasks` and `walkthrough` as a blind player with no wiki open. Trace the player's physical position from Card N's end to Card N+1's start, and from Step K to Step K+1:
+   - Flag **teleports**: any jump from a landmark/bench to another area without explaining the exact physical route (exit direction, breakable/hidden wall, elevator, fast travel, required ability).
+   - Flag **over-compressed cards and vague subtasks**: cards that cram 2–3 full zones together or use catch-all subtasks like "Explore <area>" instead of naming real items/NPCs/unlocks.
+   - Flag **missing zone pickups/NPCs**: cross-check key areas against an independent area item/NPC wiki list for the chosen scope (especially 100% guides) and flag omitted notable gear, tools, charms, upgrades, merchants or NPCs.
+   - Flag **thin walkthroughs**: any dense/multi-area/boss/puzzle card missing a `walkthrough` or whose `walkthrough` merely paraphrases `steps` in 1–2 short paragraphs or omits concrete landmarks, puzzle inputs or boss tactics.
 4. **Spoilers and writing quality.** Check titles, summaries, checkpoints, hints and `walkthrough` prose against `meta.spoilerPolicy`. Flag leaked twists, lore or early boss names, literal translations ("translationese"), and direction terms that violate `navigationStyle`.
 5. **Atlas and checkpoint consistency.** Verify `card.areaId` matches the actual area, `atlas.connections` do not contradict each other, and `checkpoints` grow monotonically without skipping required cards or duplicating branches.
 
@@ -34,7 +38,7 @@ Do not pass the drafting conversation or explanations of why choices were made.
 Ask the reviewer to return findings grouped by severity, with exact card/section/area/checkpoint IDs and source URLs for any factual disagreement:
 
 - **CRITICAL:** factual error, broken progression order, wrong puzzle solution, missed or misplaced missable.
-- **MAJOR:** thin/incomplete `walkthrough` (just rewording `steps` or skipping legs of the route), vague or unfollowable steps, spoiler leak, wrong in-game name, checklist/step mismatch, atlas/checkpoint inconsistency.
+- **MAJOR:** teleporting between steps or cards (missing physical route/hidden entrance), missing notable zone pickups/NPCs for the requested scope, catch-all "explore area" subtasks, thin/incomplete `walkthrough` (just rewording `steps` or skipping legs of the route), vague steps, spoiler leak, wrong in-game name, checklist/step mismatch, atlas/checkpoint inconsistency.
 - **MINOR:** phrasing improvements, clarity polish.
 
 Before calling the guide done:
