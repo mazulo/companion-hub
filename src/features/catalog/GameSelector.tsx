@@ -11,7 +11,7 @@ export function GameSelector({ onOpen }: { onOpen: (key: string) => void }) {
   const games = [...guidesBySlug()];
 
   return (
-    <main className="mx-auto max-w-xl px-4 pb-10 pt-6">
+    <main className="mx-auto max-w-xl px-4 pb-10 pt-6 md:max-w-3xl lg:max-w-5xl lg:px-6">
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-widest text-gray-500">{t.appName}</p>
@@ -33,11 +33,11 @@ export function GameSelector({ onOpen }: { onOpen: (key: string) => void }) {
 
       {games.length === 0 && <p className="text-gray-400">{t.noGames}</p>}
 
-      <ul className="space-y-3">
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 lg:gap-4">
         {games.map(([slug, metas]) => {
           const first = metas[0]!;
           return (
-            <Card as="li" key={slug} className="p-4">
+            <Card as="li" key={slug} className="flex flex-col p-4">
               <p className="font-semibold">
                 {first.title}
                 {first.isDemo && (
@@ -47,13 +47,15 @@ export function GameSelector({ onOpen }: { onOpen: (key: string) => void }) {
                 )}
               </p>
               {first.subtitle && <p className="mt-0.5 text-sm text-gray-400">{first.subtitle}</p>}
-              <p className="mt-3 text-xs text-gray-500">{t.guideLanguage}</p>
-              <div className="mt-1 flex flex-wrap gap-2">
-                {metas.map((m) => (
-                  <Button key={m.language} variant="secondary" className="px-4" onClick={() => onOpen(guideKey(m))}>
-                    {m.language}
-                  </Button>
-                ))}
+              <div className="mt-auto pt-3">
+                <p className="text-xs text-gray-500">{t.guideLanguage}</p>
+                <div className="mt-1 flex flex-wrap gap-2">
+                  {metas.map((m) => (
+                    <Button key={m.language} variant="secondary" className="px-4" onClick={() => onOpen(guideKey(m))}>
+                      {m.language}
+                    </Button>
+                  ))}
+                </div>
               </div>
             </Card>
           );

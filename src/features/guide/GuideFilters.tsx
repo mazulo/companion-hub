@@ -23,7 +23,7 @@ export function GuideFilters({
   const { t } = useLocale();
 
   return (
-    <div className="space-y-3 px-4 pt-3">
+    <div className="space-y-3 px-4 pt-3 lg:order-2 lg:px-0 lg:pt-0">
       <input
         type="search"
         value={query}

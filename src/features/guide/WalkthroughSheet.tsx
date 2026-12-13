@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useLocale } from "@/i18n/LocaleProvider.tsx";
 import type { Card as GuideCardData } from "@/types/guide.schema.ts";
 import { Badge } from "@/ui/Badge.tsx";
@@ -13,6 +13,23 @@ type Props = {
   onClose: () => void;
   onOpenMap?: (() => void) | undefined;
 };
+
+function useIsDesktop(): boolean {
+  const [desktop, setDesktop] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(min-width: 1024px)").matches,
+  );
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => setDesktop(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return desktop;
+}
 
 /** Splits **bold** spans without pulling a markdown parser into the bundle. */
 function renderInline(text: string): ReactNode[] {
@@ -32,6 +49,30 @@ function renderInline(text: string): ReactNode[] {
   return out;
 }
 
+function renderBodyBlock(body: string, keyPrefix: string): ReactNode {
+  const lines = body
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length > 0 && lines.every((l) => /^[-*]\s+/.test(l))) {
+    let lineOffset = 0;
+    return (
+      <ul key={keyPrefix} className="list-disc space-y-1.5 pl-5">
+        {lines.map((line) => {
+          const itemKey = `${keyPrefix}-${lineOffset}`;
+          lineOffset += line.length + 1;
+          return <li key={itemKey}>{renderInline(line.replace(/^[-*]\s+/, ""))}</li>;
+        })}
+      </ul>
+    );
+  }
+  return (
+    <p key={keyPrefix} className="whitespace-pre-line">
+      {renderInline(body)}
+    </p>
+  );
+}
+
 function renderBlocks(text: string): ReactNode[] {
   const out: ReactNode[] = [];
   let offset = 0;
@@ -47,30 +88,21 @@ function renderBlocks(text: string): ReactNode[] {
           {heading[1].trim()}
         </h4>,
       );
-      if (heading[2]?.trim()) {
-        out.push(
-          <p key={`hp-${start}`} className="whitespace-pre-line">
-            {renderInline(heading[2].trim())}
-          </p>,
-        );
-      }
+      if (heading[2]?.trim()) out.push(renderBodyBlock(heading[2].trim(), `hp-${start}`));
       continue;
     }
-    out.push(
-      <p key={`p-${start}`} className="whitespace-pre-line">
-        {renderInline(block)}
-      </p>,
-    );
+    out.push(renderBodyBlock(block, `p-${start}`));
   }
   return out;
 }
 
 export function WalkthroughSheet({ card, open, mapAreaName, onClose, onOpenMap }: Props) {
   const { t } = useLocale();
+  const isDesktop = useIsDesktop();
   const walkthrough = card.details.walkthrough ?? "";
 
-  return (
-    <Sheet open={open} onClose={onClose} labelledBy="walkthrough-sheet-title" className="sm:max-w-xl">
+  const content = (
+    <>
       <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-obsidian-700 bg-obsidian-900/95 px-5 py-4 backdrop-blur">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -117,6 +149,24 @@ export function WalkthroughSheet({ card, open, mapAreaName, onClose, onOpenMap }
           </Button>
         </div>
       )}
+    </>
+  );
+
+  if (isDesktop) {
+    if (!open) return null;
+    return (
+      <aside
+        aria-labelledby="walkthrough-sheet-title"
+        className="sticky top-[calc(var(--header-h,72px)+24px)] max-h-[calc(100dvh-var(--header-h,72px)-48px)] overflow-y-auto rounded-2xl border border-obsidian-700 bg-obsidian-900"
+      >
+        {content}
+      </aside>
+    );
+  }
+
+  return (
+    <Sheet open={open} onClose={onClose} labelledBy="walkthrough-sheet-title" className="sm:max-w-xl">
+      {content}
     </Sheet>
   );
 }

@@ -31,7 +31,7 @@ export function AtlasTab({ guide, focusAreaId }: Props) {
   }, [focusAreaId, guide.atlas]);
 
   return (
-    <div className="space-y-3 px-4 pb-24 pt-4">
+    <div className="space-y-4 px-4 pb-24 pt-4 lg:px-6 lg:pb-10 lg:pt-6">
       {guide.atlas.length === 0 ? (
         <p className="py-10 text-center text-gray-400">{t.atlas.empty}</p>
       ) : (
@@ -41,16 +41,23 @@ export function AtlasTab({ guide, focusAreaId }: Props) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.atlas.search}
           aria-label={t.atlas.search}
-          className="min-h-11 w-full rounded-xl border border-obsidian-700 bg-obsidian-800 px-3 text-base placeholder:text-gray-500 focus:border-accent focus:outline-none"
+          className="min-h-11 w-full rounded-xl border border-obsidian-700 bg-obsidian-800 px-3 text-base placeholder:text-gray-500 focus:border-accent focus:outline-none lg:max-w-md"
         />
       )}
       {guide.atlas.length > 0 && areas.length === 0 && (
         <p className="py-6 text-center text-gray-400">{t.atlas.noResults}</p>
       )}
 
-      {areas.map((area) => (
-        <AreaCard key={area.id} area={area} highlighted={area.id === focusAreaId} onOpenMap={() => setViewing(area)} />
-      ))}
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-4 lg:items-start xl:grid-cols-3">
+        {areas.map((area) => (
+          <AreaCard
+            key={area.id}
+            area={area}
+            highlighted={area.id === focusAreaId}
+            onOpenMap={() => setViewing(area)}
+          />
+        ))}
+      </div>
 
       <MapViewer
         title={viewing?.name ?? ""}

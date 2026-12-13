@@ -7,9 +7,9 @@ import { useProgress, useProgressStore } from "@/hooks/ProgressStoreContext.tsx"
 import { useLocale } from "@/i18n/LocaleProvider.tsx";
 import type { Card } from "@/types/guide.schema.ts";
 import { Button } from "@/ui/Button.tsx";
+import { cn } from "@/ui/cn.ts";
 import { GuideCard } from "./GuideCard.tsx";
-import { GuideFilters } from "./GuideFilters.tsx";
-import { SectionNav } from "./SectionNav.tsx";
+import { GuideSidebar } from "./GuideSidebar.tsx";
 
 const WalkthroughSheet = lazy(() => import("./WalkthroughSheet.tsx").then((m) => ({ default: m.WalkthroughSheet })));
 
@@ -38,7 +38,6 @@ export function GuideTab({ focusCardId, onOpenMap }: Props) {
   const showContinue = nextTarget !== null && hasAnyProgress(progress);
   const filtering = query !== "" || hideCompleted || onlyMissables;
 
-  // Deep link to a card clears active filters and scrolls to it; otherwise restores the last section.
   useEffect(() => {
     if (focusCardId) {
       const ui = store.getSnapshot().data.ui;
@@ -55,7 +54,6 @@ export function GuideTab({ focusCardId, onOpenMap }: Props) {
     return undefined;
   }, [focusCardId, store]);
 
-  // Highlight the pill of the section currently near the top of the viewport.
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -99,89 +97,81 @@ export function GuideTab({ focusCardId, onOpenMap }: Props) {
   };
 
   return (
-    <div className="pb-24">
-      <SectionNav
+    <div
+      className={cn(
+        "pb-24 lg:grid lg:items-start lg:gap-6 lg:px-6 lg:pb-12 lg:pt-6",
+        walkthroughCard
+          ? "lg:grid-cols-[230px_minmax(0,1fr)_minmax(360px,450px)] xl:grid-cols-[250px_minmax(0,1fr)_minmax(420px,520px)]"
+          : "lg:grid-cols-[260px_minmax(0,1fr)]",
+      )}
+    >
+      <GuideSidebar
         sections={guide.sections}
         sectionTerm={guide.meta.sectionTerm}
         activeSection={activeSection}
-        onSelect={jumpTo}
-      />
-
-      {showContinue && nextTarget && (
-        <div className="px-4 pt-3">
-          <button
-            type="button"
-            onClick={() => jumpToCard(nextTarget.section.id, nextTarget.card.id)}
-            className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-left transition-colors hover:bg-accent/15"
-          >
-            <span className="min-w-0">
-              <span className="block text-[11px] font-semibold uppercase tracking-wide text-accent">
-                {t.resume.continueHere}
-              </span>
-              <span className="block truncate text-sm font-medium text-gray-100">{nextTarget.card.title}</span>
-            </span>
-            <span className="shrink-0 text-xs text-gray-400">
-              {guide.meta.sectionTerm} {nextTarget.section.order}
-            </span>
-          </button>
-        </div>
-      )}
-
-      <GuideFilters
+        nextTarget={showContinue ? nextTarget : null}
         query={query}
         hideCompleted={hideCompleted}
         onlyMissables={onlyMissables}
+        onSelectSection={jumpTo}
+        onJumpToCard={jumpToCard}
         onQueryChange={setQuery}
         onHideCompletedChange={(v) => store.update((d) => setUi(d, { hideCompleted: v }))}
         onOnlyMissablesChange={(v) => store.update((d) => setUi(d, { onlyMissables: v }))}
       />
 
-      {groups.length === 0 && (
-        <div className="px-4 py-10 text-center text-gray-400">
-          <p>{t.guide.noResults}</p>
-          {filtering && (
-            <Button
-              variant="secondary"
-              className="mt-3 px-4 text-accent"
-              onClick={() => {
-                setQuery("");
-                store.update((d) => setUi(d, { hideCompleted: false, onlyMissables: false }));
-              }}
-            >
-              {t.guide.clearFilters}
-            </Button>
-          )}
-        </div>
-      )}
-
-      {groups.map(({ section, cards }) => (
-        <section
-          key={section.id}
-          id={`section-${section.id}`}
-          data-section={section.id}
-          className="scroll-mt-[calc(var(--header-h,96px)+56px)] px-4 pt-6"
-        >
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-accent">
-            {guide.meta.sectionTerm} {section.order}: {section.title}
-          </h2>
-          {section.subtitle && <p className="text-sm text-gray-400">{section.subtitle}</p>}
-          {section.description && <p className="mt-1 text-sm text-gray-500">{section.description}</p>}
-          <div className="mt-3 space-y-3">
-            {cards.map((card) => (
-              <GuideCard
-                key={card.id}
-                card={card}
-                open={openCards.has(card.id)}
-                highlighted={card.id === focusCardId}
-                mapAreaName={card.areaId ? areaNames.get(card.areaId) : undefined}
-                onToggleOpen={() => toggleOpen(card.id)}
-                onOpenWalkthrough={card.details.walkthrough ? () => setWalkthroughCard(card) : undefined}
-                onOpenMap={card.areaId ? () => onOpenMap(card.areaId!) : undefined}
-              />
-            ))}
+      <div className={cn("min-w-0", !walkthroughCard && "lg:max-w-3xl")}>
+        {groups.length === 0 && (
+          <div className="px-4 py-10 text-center text-gray-400">
+            <p>{t.guide.noResults}</p>
+            {filtering && (
+              <Button
+                variant="secondary"
+                className="mt-3 px-4 text-accent"
+                onClick={() => {
+                  setQuery("");
+                  store.update((d) => setUi(d, { hideCompleted: false, onlyMissables: false }));
+                }}
+              >
+                {t.guide.clearFilters}
+              </Button>
+            )}
           </div>
-        </section>
-      ))}
+        )}
+
+        {groups.map(({ section, cards }, index) => (
+          <section
+            key={section.id}
+            id={`section-${section.id}`}
+            data-section={section.id}
+            className={cn(
+              "scroll-mt-[calc(var(--header-h,96px)+56px)] px-4 pt-6 lg:scroll-mt-[calc(var(--header-h,72px)+24px)] lg:px-0",
+              index === 0 && "lg:pt-0",
+            )}
+          >
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-accent">
+              {guide.meta.sectionTerm} {section.order}: {section.title}
+            </h2>
+            {section.subtitle && <p className="text-sm text-gray-400">{section.subtitle}</p>}
+            {section.description && <p className="mt-1 text-sm text-gray-500">{section.description}</p>}
+            <div className="mt-3 space-y-3">
+              {cards.map((card) => (
+                <GuideCard
+                  key={card.id}
+                  card={card}
+                  open={openCards.has(card.id)}
+                  highlighted={card.id === focusCardId || walkthroughCard?.id === card.id}
+                  mapAreaName={card.areaId ? areaNames.get(card.areaId) : undefined}
+                  onToggleOpen={() => toggleOpen(card.id)}
+                  onOpenWalkthrough={card.details.walkthrough ? () => setWalkthroughCard(card) : undefined}
+                  onOpenMap={card.areaId ? () => onOpenMap(card.areaId!) : undefined}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
       {walkthroughCard && (
         <Suspense fallback={null}>
           <WalkthroughSheet

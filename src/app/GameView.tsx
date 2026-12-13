@@ -1,9 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { hasAnyProgress } from "@/core/resume/plan.ts";
 import type { Route, Tab } from "@/core/routes.ts";
-import { AtlasTab } from "@/features/atlas/AtlasTab.tsx";
 import { GuideTab } from "@/features/guide/GuideTab.tsx";
-import { TrackersTab } from "@/features/trackers/TrackersTab.tsx";
 import { ProgressStoreProvider, useProgress } from "@/hooks/ProgressStoreContext.tsx";
 import { LocaleOverride, useLocale } from "@/i18n/LocaleProvider.tsx";
 import type { Guide } from "@/types/guide.schema.ts";
@@ -13,6 +11,8 @@ import { TabBar } from "./TabBar.tsx";
 import { accentStyle } from "./theme.ts";
 import { useGuide } from "./useGuide.ts";
 
+const AtlasTab = lazy(() => import("@/features/atlas/AtlasTab.tsx").then((m) => ({ default: m.AtlasTab })));
+const TrackersTab = lazy(() => import("@/features/trackers/TrackersTab.tsx").then((m) => ({ default: m.TrackersTab })));
 const SyncDialog = lazy(() => import("@/features/sync/SyncDialog.tsx").then((m) => ({ default: m.SyncDialog })));
 const ResumeSheet = lazy(() => import("@/features/resume/ResumeSheet.tsx").then((m) => ({ default: m.ResumeSheet })));
 
@@ -79,17 +79,32 @@ function LoadedGame({ guide, route, navigate }: Props & { guide: Guide }) {
   }, [guide.meta.title, t.appName]);
 
   return (
-    <div className="mx-auto min-h-dvh max-w-xl" style={accentStyle(guide.meta)}>
-      <AppHeader onSwitchGame={() => navigate({ name: "home" })} onOpenSync={() => setSyncOpen(true)} />
-      {route.tab === "guide" && (
-        <GuideTab
-          key={route.card ?? "guide"}
-          focusCardId={route.card}
-          onOpenMap={(areaId) => go("atlas", { area: areaId })}
-        />
-      )}
-      {route.tab === "trackers" && <TrackersTab onGoToCard={(cardId) => go("guide", { card: cardId })} />}
-      {route.tab === "atlas" && <AtlasTab key={route.area ?? "atlas"} guide={guide} focusAreaId={route.area} />}
+    <div className="min-h-dvh" style={accentStyle(guide.meta)}>
+      <AppHeader
+        activeTab={route.tab}
+        onChangeTab={(tab) => go(tab)}
+        onSwitchGame={() => navigate({ name: "home" })}
+        onOpenSync={() => setSyncOpen(true)}
+      />
+      <div className="mx-auto max-w-xl lg:max-w-7xl">
+        {route.tab === "guide" && (
+          <GuideTab
+            key={route.card ?? "guide"}
+            focusCardId={route.card}
+            onOpenMap={(areaId) => go("atlas", { area: areaId })}
+          />
+        )}
+        {route.tab === "trackers" && (
+          <Suspense fallback={null}>
+            <TrackersTab onGoToCard={(cardId) => go("guide", { card: cardId })} />
+          </Suspense>
+        )}
+        {route.tab === "atlas" && (
+          <Suspense fallback={null}>
+            <AtlasTab key={route.area ?? "atlas"} guide={guide} focusAreaId={route.area} />
+          </Suspense>
+        )}
+      </div>
       <TabBar active={route.tab} onChange={(tab) => go(tab)} />
       {syncOpen && (
         <Suspense fallback={null}>
