@@ -46,7 +46,6 @@ describe("GuideTab", () => {
   afterEach(() => {
     cleanup();
     window.localStorage.clear();
-    Reflect.deleteProperty(window, "matchMedia");
   });
 
   it("opens and closes card details and toggles card completion", () => {
@@ -165,31 +164,5 @@ describe("GuideTab", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: /View map: Hollow Market/ }));
     expect(onOpenMap).toHaveBeenCalledWith("hollow-market");
     expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
-  it("renders the walkthrough in a side-by-side aside panel on desktop widths", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({
-      matches: true,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    });
-
-    render(
-      <LocaleProvider>
-        <ProgressStoreProvider guide={guide} storage={memory()}>
-          <GuideTab onOpenMap={vi.fn()} />
-        </ProgressStoreProvider>
-      </LocaleProvider>,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: /Buy the merchant's lantern/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Read full walkthrough/ }));
-
-    const aside = await screen.findByRole("complementary", { name: /Buy the merchant's lantern/ });
-    expect(within(aside).getByText("Before leaving")).toBeTruthy();
-    expect(screen.queryByRole("dialog")).toBeNull();
-
-    fireEvent.click(within(aside).getByRole("button", { name: "Close" }));
-    expect(screen.queryByRole("complementary", { name: /Buy the merchant's lantern/ })).toBeNull();
   });
 });

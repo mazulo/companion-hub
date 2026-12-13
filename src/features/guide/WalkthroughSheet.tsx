@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { useLocale } from "@/i18n/LocaleProvider.tsx";
 import type { Card as GuideCardData } from "@/types/guide.schema.ts";
 import { Badge } from "@/ui/Badge.tsx";
@@ -13,23 +13,6 @@ type Props = {
   onClose: () => void;
   onOpenMap?: (() => void) | undefined;
 };
-
-function useIsDesktop(): boolean {
-  const [desktop, setDesktop] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(min-width: 1024px)").matches,
-  );
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const onChange = () => setDesktop(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return desktop;
-}
 
 /** Splits **bold** spans without pulling a markdown parser into the bundle. */
 function renderInline(text: string): ReactNode[] {
@@ -98,11 +81,10 @@ function renderBlocks(text: string): ReactNode[] {
 
 export function WalkthroughSheet({ card, open, mapAreaName, onClose, onOpenMap }: Props) {
   const { t } = useLocale();
-  const isDesktop = useIsDesktop();
   const walkthrough = card.details.walkthrough ?? "";
 
-  const content = (
-    <>
+  return (
+    <Sheet open={open} onClose={onClose} labelledBy="walkthrough-sheet-title" className="sm:max-w-2xl">
       <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-obsidian-700 bg-obsidian-900/95 px-5 py-4 backdrop-blur">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -149,24 +131,6 @@ export function WalkthroughSheet({ card, open, mapAreaName, onClose, onOpenMap }
           </Button>
         </div>
       )}
-    </>
-  );
-
-  if (isDesktop) {
-    if (!open) return null;
-    return (
-      <aside
-        aria-labelledby="walkthrough-sheet-title"
-        className="sticky top-[calc(var(--header-h,72px)+24px)] max-h-[calc(100dvh-var(--header-h,72px)-48px)] overflow-y-auto rounded-2xl border border-obsidian-700 bg-obsidian-900"
-      >
-        {content}
-      </aside>
-    );
-  }
-
-  return (
-    <Sheet open={open} onClose={onClose} labelledBy="walkthrough-sheet-title" className="sm:max-w-xl">
-      {content}
     </Sheet>
   );
 }

@@ -97,14 +97,7 @@ export function GuideTab({ focusCardId, onOpenMap }: Props) {
   };
 
   return (
-    <div
-      className={cn(
-        "pb-24 lg:grid lg:items-start lg:gap-6 lg:px-6 lg:pb-12 lg:pt-6",
-        walkthroughCard
-          ? "lg:grid-cols-[230px_minmax(0,1fr)_minmax(360px,450px)] xl:grid-cols-[250px_minmax(0,1fr)_minmax(420px,520px)]"
-          : "lg:grid-cols-[260px_minmax(0,1fr)]",
-      )}
-    >
+    <div className="pb-24 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:px-6 lg:pb-12 lg:pt-6">
       <GuideSidebar
         sections={guide.sections}
         sectionTerm={guide.meta.sectionTerm}
@@ -120,7 +113,7 @@ export function GuideTab({ focusCardId, onOpenMap }: Props) {
         onOnlyMissablesChange={(v) => store.update((d) => setUi(d, { onlyMissables: v }))}
       />
 
-      <div className={cn("min-w-0", !walkthroughCard && "lg:max-w-3xl")}>
+      <div className="min-w-0 lg:max-w-3xl">
         {groups.length === 0 && (
           <div className="px-4 py-10 text-center text-gray-400">
             <p>{t.guide.noResults}</p>
