@@ -73,7 +73,8 @@
               "Answer \"Just passing through\" for a discount.",
               "Buy the Lantern for 150 coins."
             ],
-            "tips": ["Have at least 150 coins before climbing up."]
+            "tips": ["Have at least 150 coins before climbing up."],
+            "walkthrough": "Start at the **Sunken Gate** bench with the Dash Cloak equipped. Head right until you hit the tall mossy wall with two hanging lanterns; dash-jump off the lower ledge to grab the lip and climb straight up into **Hollow Market**.\n\nThe merchant sits beside a blue brazier on the left side of the upper platform. When she asks why you are here, pick **\"Just passing through\"** to drop the **Lantern** from 200 to 150 coins. If you have spare coins, grab the **Area map** (40 coins) and **Simple key** in the same visit.\n\n### Before leaving\nDo not pull the elevator lever on the right side of the market until you own the Lantern. Once the elevator descends, the merchant packs up permanently and the dark tunnels below become far harder to cross."
           },
           "subtasks": [
             {

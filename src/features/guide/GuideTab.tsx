@@ -1,14 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { filterGuide } from "@/core/guide/filter.ts";
 import { setUi } from "@/core/progress/actions.ts";
 import { continueTarget } from "@/core/resume/continue.ts";
 import { hasAnyProgress } from "@/core/resume/plan.ts";
 import { useProgress, useProgressStore } from "@/hooks/ProgressStoreContext.tsx";
 import { useLocale } from "@/i18n/LocaleProvider.tsx";
+import type { Card } from "@/types/guide.schema.ts";
 import { Button } from "@/ui/Button.tsx";
 import { GuideCard } from "./GuideCard.tsx";
 import { GuideFilters } from "./GuideFilters.tsx";
 import { SectionNav } from "./SectionNav.tsx";
+
+const WalkthroughSheet = lazy(() => import("./WalkthroughSheet.tsx").then((m) => ({ default: m.WalkthroughSheet })));
 
 type Props = {
   focusCardId?: string | undefined;
@@ -22,6 +25,7 @@ export function GuideTab({ focusCardId, onOpenMap }: Props) {
   const progress = useProgress((s) => s.data);
   const [query, setQuery] = useState("");
   const [openCards, setOpenCards] = useState<Set<string>>(() => new Set(focusCardId ? [focusCardId] : []));
+  const [walkthroughCard, setWalkthroughCard] = useState<Card | null>(null);
   const [activeSection, setActiveSection] = useState(progress.ui.activeSection ?? guide.sections[0]?.id);
 
   const { hideCompleted, onlyMissables } = progress.ui;
@@ -171,12 +175,24 @@ export function GuideTab({ focusCardId, onOpenMap }: Props) {
                 highlighted={card.id === focusCardId}
                 mapAreaName={card.areaId ? areaNames.get(card.areaId) : undefined}
                 onToggleOpen={() => toggleOpen(card.id)}
+                onOpenWalkthrough={card.details.walkthrough ? () => setWalkthroughCard(card) : undefined}
                 onOpenMap={card.areaId ? () => onOpenMap(card.areaId!) : undefined}
               />
             ))}
           </div>
         </section>
       ))}
+      {walkthroughCard && (
+        <Suspense fallback={null}>
+          <WalkthroughSheet
+            card={walkthroughCard}
+            open
+            mapAreaName={walkthroughCard.areaId ? areaNames.get(walkthroughCard.areaId) : undefined}
+            onClose={() => setWalkthroughCard(null)}
+            onOpenMap={walkthroughCard.areaId ? () => onOpenMap(walkthroughCard.areaId!) : undefined}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

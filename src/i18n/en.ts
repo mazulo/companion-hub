@@ -34,6 +34,8 @@ export const en: Strings = {
     steps: "Step by step",
     tips: "Tip / Gotcha",
     subtasks: "Checklist",
+    walkthrough: "Full walkthrough",
+    readWalkthrough: "Read full walkthrough",
     markDone: (title) => `Mark "${title}" as done`,
     viewMap: (area) => `View map: ${area}`,
   },

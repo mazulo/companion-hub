@@ -22,6 +22,13 @@ describe("GuideTab", () => {
   beforeEach(() => {
     window.localStorage.setItem("companion_hub:v1:locale", "en");
     Element.prototype.scrollIntoView = vi.fn();
+    HTMLDialogElement.prototype.showModal = function showModal() {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close = function close() {
+      this.removeAttribute("open");
+      this.dispatchEvent(new Event("close"));
+    };
     globalThis.IntersectionObserver = class {
       observe() {}
       unobserve() {}
@@ -135,5 +142,27 @@ describe("GuideTab", () => {
     fireEvent.click(cont);
     const dashToggle = screen.getByRole("button", { name: /Get the Dash Cloak/, expanded: true });
     expect(dashToggle).toBeTruthy();
+  });
+
+  it("opens the lazy full walkthrough sheet, renders prose and headings, and links to the map", async () => {
+    const onOpenMap = vi.fn();
+    render(
+      <LocaleProvider>
+        <ProgressStoreProvider guide={guide} storage={memory()}>
+          <GuideTab onOpenMap={onOpenMap} />
+        </ProgressStoreProvider>
+      </LocaleProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Buy the merchant's lantern/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Read full walkthrough/ }));
+
+    const dialog = await screen.findByRole("dialog", { name: /Buy the merchant's lantern/ });
+    expect(within(dialog).getByText(/Start at the/)).toBeTruthy();
+    expect(within(dialog).getByText("Before leaving")).toBeTruthy();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: /View map: Hollow Market/ }));
+    expect(onOpenMap).toHaveBeenCalledWith("hollow-market");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

@@ -1,0 +1,122 @@
+import type { ReactNode } from "react";
+import { useLocale } from "@/i18n/LocaleProvider.tsx";
+import type { Card as GuideCardData } from "@/types/guide.schema.ts";
+import { Badge } from "@/ui/Badge.tsx";
+import { Button } from "@/ui/Button.tsx";
+import { AlertIcon, CloseIcon, MapIcon } from "@/ui/icons.tsx";
+import { Sheet } from "@/ui/Sheet.tsx";
+
+type Props = {
+  card: GuideCardData;
+  open: boolean;
+  mapAreaName?: string | undefined;
+  onClose: () => void;
+  onOpenMap?: (() => void) | undefined;
+};
+
+/** Splits **bold** spans without pulling a markdown parser into the bundle. */
+function renderInline(text: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  let cursor = 0;
+  for (const match of text.matchAll(/\*\*([^*]+)\*\*/g)) {
+    const start = match.index ?? 0;
+    if (start > cursor) out.push(text.slice(cursor, start));
+    out.push(
+      <strong key={`b-${start}`} className="font-semibold text-gray-100">
+        {match[1]}
+      </strong>,
+    );
+    cursor = start + match[0].length;
+  }
+  if (cursor < text.length) out.push(text.slice(cursor));
+  return out;
+}
+
+function renderBlocks(text: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  let offset = 0;
+  for (const raw of text.split(/\n{2,}/)) {
+    const start = offset;
+    offset += raw.length + 2;
+    const block = raw.trim();
+    if (!block) continue;
+    const heading = block.match(/^#{2,3}\s+([^\n]+)(?:\n([\s\S]+))?$/);
+    if (heading?.[1]) {
+      out.push(
+        <h4 key={`h-${start}`} className="pt-2 text-xs font-semibold uppercase tracking-wide text-accent">
+          {heading[1].trim()}
+        </h4>,
+      );
+      if (heading[2]?.trim()) {
+        out.push(
+          <p key={`hp-${start}`} className="whitespace-pre-line">
+            {renderInline(heading[2].trim())}
+          </p>,
+        );
+      }
+      continue;
+    }
+    out.push(
+      <p key={`p-${start}`} className="whitespace-pre-line">
+        {renderInline(block)}
+      </p>,
+    );
+  }
+  return out;
+}
+
+export function WalkthroughSheet({ card, open, mapAreaName, onClose, onOpenMap }: Props) {
+  const { t } = useLocale();
+  const walkthrough = card.details.walkthrough ?? "";
+
+  return (
+    <Sheet open={open} onClose={onClose} labelledBy="walkthrough-sheet-title" className="sm:max-w-xl">
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-obsidian-700 bg-obsidian-900/95 px-5 py-4 backdrop-blur">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-semibold uppercase tracking-wide text-accent">{t.guide.walkthrough}</span>
+            <Badge className="text-[11px]">{card.areaLabel}</Badge>
+            {card.missable && (
+              <Badge tone="missable" className="text-[11px]">
+                <AlertIcon className="size-3" />
+                {t.guide.missable}
+              </Badge>
+            )}
+          </div>
+          <h2 id="walkthrough-sheet-title" className="mt-1 text-base font-semibold text-gray-100">
+            {card.title}
+          </h2>
+        </div>
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label={t.close}>
+          <CloseIcon />
+        </Button>
+      </div>
+
+      <div className="space-y-4 px-5 py-4 text-[15px] leading-relaxed text-gray-200">
+        {card.missable && card.missableWarning && (
+          <p className="flex items-start gap-2 rounded-lg bg-missable/10 p-3 text-sm text-missable">
+            <AlertIcon className="mt-0.5 shrink-0" />
+            <span>{card.missableWarning}</span>
+          </p>
+        )}
+        {renderBlocks(walkthrough)}
+      </div>
+
+      {onOpenMap && mapAreaName && (
+        <div className="sticky bottom-0 border-t border-obsidian-700 bg-obsidian-900/95 px-5 py-3 backdrop-blur">
+          <Button
+            variant="secondary"
+            className="w-full text-accent"
+            onClick={() => {
+              onClose();
+              onOpenMap();
+            }}
+          >
+            <MapIcon />
+            {t.guide.viewMap(mapAreaName)}
+          </Button>
+        </div>
+      )}
+    </Sheet>
+  );
+}

@@ -73,7 +73,8 @@
               "Responda \"Estou só de passagem\" para ganhar desconto.",
               "Compre a Lanterna por 150 moedas."
             ],
-            "tips": ["Tenha pelo menos 150 moedas antes de subir."]
+            "tips": ["Tenha pelo menos 150 moedas antes de subir."],
+            "walkthrough": "Saia do banco do **Portão Submerso** com a Capa do Dash equipada. Siga para a direita até a parede alta com musgo e duas lanternas penduradas; use o dash a partir da plataforma mais baixa para alcançar a borda e suba direto para o **Mercado Oco**.\n\nA mercadora fica ao lado de um braseiro azul na parte esquerda da plataforma superior. Quando ela perguntar o que você procura, escolha **\"Estou só de passagem\"** para reduzir a **Lanterna** de 200 para 150 moedas. Se sobrar dinheiro, aproveite para levar o **Mapa da área** (40 moedas) e a **Chave simples** na mesma ida.\n\n### Antes de sair\nNão puxe a alavanca do elevador no lado direito do mercado antes de comprar a Lanterna. Assim que o elevador desce, a mercadora vai embora de vez e atravessar os túneis escuros lá embaixo fica bem mais difícil."
           },
           "subtasks": [
             {

@@ -32,6 +32,8 @@ export const ptBR = {
     steps: "Passo a passo",
     tips: "Dica / Pegadinha",
     subtasks: "Checklist",
+    walkthrough: "Roteiro completo",
+    readWalkthrough: "Ler roteiro completo",
     markDone: (title: string) => `Marcar "${title}" como feito`,
     viewMap: (area: string) => `Ver mapa: ${area}`,
   },

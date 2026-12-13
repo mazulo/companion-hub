@@ -24,6 +24,7 @@ export const cardSchema = z.object({
       whereToGo: z.string().optional(),
       steps: z.array(nonEmpty).optional(),
       tips: z.array(nonEmpty).optional(),
+      walkthrough: nonEmpty.optional(),
     })
     .default({}),
   subtasks: z.array(subtaskSchema).optional(),

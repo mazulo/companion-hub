@@ -7,7 +7,7 @@ import { Badge } from "@/ui/Badge.tsx";
 import { Button } from "@/ui/Button.tsx";
 import { Card } from "@/ui/Card.tsx";
 import { cn } from "@/ui/cn.ts";
-import { AlertIcon, ChevronDownIcon, MapIcon } from "@/ui/icons.tsx";
+import { AlertIcon, ChevronDownIcon, GuideIcon, MapIcon } from "@/ui/icons.tsx";
 
 type Props = {
   card: GuideCardData;
@@ -15,10 +15,11 @@ type Props = {
   highlighted: boolean;
   mapAreaName?: string | undefined;
   onToggleOpen: () => void;
+  onOpenWalkthrough?: (() => void) | undefined;
   onOpenMap?: (() => void) | undefined;
 };
 
-export function GuideCard({ card, open, highlighted, mapAreaName, onToggleOpen, onOpenMap }: Props) {
+export function GuideCard({ card, open, highlighted, mapAreaName, onToggleOpen, onOpenWalkthrough, onOpenMap }: Props) {
   const { t } = useLocale();
   const store = useProgressStore();
   const done = useProgress((s) => !!s.data.cards[card.id]);
@@ -26,7 +27,7 @@ export function GuideCard({ card, open, highlighted, mapAreaName, onToggleOpen, 
   const drawerId = `drawer-${card.id}`;
   const subtasks = card.subtasks ?? [];
   const subDone = subtasks.filter((s) => subtasksDone[s.id]).length;
-  const { whereToGo, steps, tips } = card.details;
+  const { whereToGo, steps, tips, walkthrough } = card.details;
 
   return (
     <Card
@@ -134,6 +135,12 @@ export function GuideCard({ card, open, highlighted, mapAreaName, onToggleOpen, 
                   ))}
                 </ul>
               </DetailBlock>
+            )}
+            {walkthrough && onOpenWalkthrough && (
+              <Button variant="outline" className="w-full text-gray-100" onClick={onOpenWalkthrough}>
+                <GuideIcon className="text-accent" />
+                {t.guide.readWalkthrough}
+              </Button>
             )}
             {onOpenMap && mapAreaName && (
               <Button variant="secondary" className="w-full text-accent" onClick={onOpenMap}>
