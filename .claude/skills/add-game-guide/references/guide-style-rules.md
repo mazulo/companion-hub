@@ -33,9 +33,14 @@ With `spoilerPolicy: "zero"`, the default:
 - **whereToGo:** start point and route in one or two sentences, with landmarks.
 - **steps:** one action per step, in exact order, 2 to 6 steps. Short sentences. Include required dialogue choices.
 - **tips:** only real gotchas. Gold or item requirements, things that only appear later, enemies that respawn, softlocks. Leave it out instead of writing filler.
-- **walkthrough:** optional long-form continuous prose opened in the reader sheet when the player wants full detail or gets stuck. Add it on every multi-area quest, puzzle, tricky route or dense objective where 2 to 6 short bullets leave ambiguity. Write 2 to 5 clear paragraphs separated by blank lines (`\n\n`), covering exact landmarks, room exits, NPC spots, trigger conditions and edge cases. You may emphasize key names with `**bold**` and split multi-area cards with `### Area Name` subheadings. Must still obey `spoilerPolicy` and `navigationStyle`.
+- **walkthrough:** optional long-form, self-contained walkthrough opened in the reader pane/sheet when the player wants full detail or gets stuck. Add it on every multi-area quest, dungeon, puzzle, boss encounter, or tricky route. **Never paraphrase `whereToGo` + `steps` into 1–2 short paragraphs** — if a player gets the same information from the summary bullets, the walkthrough failed. Write comprehensive IGN/GameFAQs-grade prose (typically 250–600 words, or longer for multi-area cards) broken into `### Subheading` sections per area, leg or phase, using blank lines (`\n\n`) between paragraphs, `**bold**` for landmarks/items/NPCs, and `- ` bullet lists where helpful. Cover all four layers:
+  1. **Approach and entry:** exact starting bench/save/room and every turn, exit or hazard to reach the target zone (never skip travel from the prior area).
+  2. **Room-by-room route and pickups:** concrete visual landmarks, benches/saves, shortcuts, locked doors, hidden walls, NPCs and important items along the path.
+  3. **Mechanics, puzzles and combat:** exact puzzle solutions/inputs, boss attack telegraphs and safe punish windows, dialogue choices, and gear/prep advice.
+  4. **Exit and aftermath:** what unlocks, where the exit connects, and what to check before leaving.
+  Must still obey `spoilerPolicy` and `navigationStyle`.
 - Split a card that needs more than 6 steps.
-- Write in your own short words. Never paste paragraphs from a wiki.
+- Write in your own words. Never paste paragraphs directly from a wiki.
 
 ## Missables
 

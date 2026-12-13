@@ -52,7 +52,7 @@ Pick the slug: lowercase with hyphens, from the game's English title, like `holl
 
 1. Create `src/data/games/<slug>.<language>.json`. Copy the shape of `src/data/games/example-demo.en.json`.
 2. Fill `meta`: `version` starts at `1.0.0`. Leave `isDemo` out.
-3. Follow `references/guide-style-rules.md` for every card, tracker, atlas area and checkpoint. Include `details.walkthrough` (rich continuous prose for the reader sheet) on every multi-area quest, puzzle, tricky route or dense card where short bullets alone could leave the player stuck.
+3. Follow `references/guide-style-rules.md` for every card, tracker, atlas area and checkpoint. Include a truly comprehensive `details.walkthrough` (self-contained, multi-section prose covering exact entry routes, landmarks, room-by-room navigation, puzzle inputs and boss tactics — never a short paraphrase of `steps`) on every multi-area quest, dungeon, puzzle, boss fight or tricky route.
 4. Always add `checkpoints`, 5 to 15 per guide, even when the player starts fresh. Mark side content with `optional: true`.
 5. Updating an existing guide: bump the patch number of `meta.version` for fixes and the minor number for new content. Keep every existing ID and only add new ones. Removing a card is fine; its saved progress is dropped on the next load. Checkpoint IDs never change either, and a removed card must also be removed from every checkpoint that lists it.
 
