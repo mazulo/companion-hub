@@ -33,6 +33,7 @@ With `spoilerPolicy: "zero"`, the default:
 - **whereToGo:** start point and route in one or two sentences, with landmarks.
 - **steps:** one action per step, in exact order, 2 to 6 steps. Short sentences. Include required dialogue choices.
 - **tips:** only real gotchas. Gold or item requirements, things that only appear later, enemies that respawn, softlocks. Leave it out instead of writing filler.
+- **walkthrough:** optional long-form continuous prose opened in the reader sheet when the player wants full detail or gets stuck. Add it on every multi-area quest, puzzle, tricky route or dense objective where 2 to 6 short bullets leave ambiguity. Write 2 to 5 clear paragraphs separated by blank lines (`\n\n`), covering exact landmarks, room exits, NPC spots, trigger conditions and edge cases. You may emphasize key names with `**bold**` and split multi-area cards with `### Area Name` subheadings. Must still obey `spoilerPolicy` and `navigationStyle`.
 - Split a card that needs more than 6 steps.
 - Write in your own short words. Never paste paragraphs from a wiki.
 
