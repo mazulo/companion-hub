@@ -1,9 +1,19 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
-import { blockReason, extractImageUrl, listImages, MAX_WIDTH, parseArgs, runFetchMaps, toWebp } from "./fetch-maps.ts";
+import {
+  blockReason,
+  extractImageUrl,
+  fullSizeUrl,
+  listImages,
+  MAX_WIDTH,
+  mediaWikiApiUrl,
+  parseArgs,
+  runFetchMaps,
+  toWebp,
+} from "./fetch-maps.ts";
 
 async function tinyPng(width = 64, height = 32): Promise<Buffer> {
   return sharp({ create: { width, height, channels: 3, background: "#123456" } })
@@ -60,6 +70,24 @@ describe("listImages", () => {
     expect(listImages(html, "https://w.test/")).toEqual([
       { url: "https://w.test/f/5/51/Map.png", alt: "m", width: 125 },
     ]);
+  });
+
+  it("strips Fandom scale-to-width-down suffixes", () => {
+    expect(
+      fullSizeUrl(
+        "https://static.wikia.nocookie.net/sh/images/a/ab/Map.png/revision/latest/scale-to-width-down/400?cb=1",
+      ),
+    ).toBe("https://static.wikia.nocookie.net/sh/images/a/ab/Map.png/revision/latest");
+  });
+});
+
+describe("mediaWikiApiUrl", () => {
+  it("builds Action API URLs for /wiki/ pages and ignores non-wiki pages", () => {
+    const api = mediaWikiApiUrl("https://silenthill.fandom.com/wiki/Ebisugaoka");
+    expect(api).toContain("https://silenthill.fandom.com/api.php?");
+    expect(api).toContain("generator=images");
+    expect(api).toContain("titles=Ebisugaoka");
+    expect(mediaWikiApiUrl("https://example.com/guides/area-1")).toBeNull();
   });
 });
 
@@ -143,5 +171,62 @@ describe("runFetchMaps network path", () => {
 
     expect(await runFetchMaps(["--list"], { fetch: fakeFetch, log: () => {}, error: () => {} })).toBe(1);
     expect(await runFetchMaps(["--slug", "BAD"], { fetch: fakeFetch, log: () => {}, error: () => {} })).toBe(1);
+  });
+
+  it("falls back to MediaWiki api.php when --list hits Cloudflare 403 on a /wiki/ page", async () => {
+    const lines: string[] = [];
+    const fakeFetch = vi.fn(async (input: string | URL) => {
+      const url = String(input);
+      if (url.includes("/api.php?")) {
+        return new Response(
+          JSON.stringify({
+            query: {
+              pages: {
+                "1": {
+                  title: "File:Town_Map.png",
+                  imageinfo: [{ url: "https://static.wikia.nocookie.net/g/images/Town_Map.png", width: 1400 }],
+                },
+              },
+            },
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      return new Response("blocked", { status: 403, headers: { server: "cloudflare" } });
+    });
+
+    const code = await runFetchMaps(["--list", "https://game.fandom.com/wiki/Town"], {
+      fetch: fakeFetch,
+      log: (l) => lines.push(l),
+      error: () => {},
+    });
+    expect(code).toBe(0);
+    expect(lines).toEqual([" 1400  https://static.wikia.nocookie.net/g/images/Town_Map.png  (Town_Map.png)"]);
+  });
+
+  it("imports and converts local images from --from-dir without network calls", async () => {
+    const root = mkdtempSync(join(tmpdir(), "fetch-maps-local-"));
+    const rawDir = join(root, "raw");
+    try {
+      const png = await tinyPng(120, 60);
+      writeFileSync(join(root, "ignore.txt"), "not an image");
+      const { mkdirSync } = await import("node:fs");
+      mkdirSync(rawDir, { recursive: true });
+      writeFileSync(join(rawDir, "Town Square.png"), png);
+
+      const fakeFetch = vi.fn();
+      const code = await runFetchMaps(["--slug", "demo", "--from-dir", rawDir], {
+        fetch: fakeFetch,
+        root,
+        log: () => {},
+        error: () => {},
+      });
+
+      expect(code).toBe(0);
+      expect(fakeFetch).not.toHaveBeenCalled();
+      expect(existsSync(join(root, "public/maps/demo/town-square.webp"))).toBe(true);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

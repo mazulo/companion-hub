@@ -1,28 +1,37 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, extname, join, resolve } from "node:path";
 import sharp from "sharp";
 import { downloadImage, type FetchLike, fetchPageImages } from "./map-pages.ts";
 
 /**
- * Downloads map images and saves them as optimized WebP in public/maps/<slug>/.
+ * Downloads or imports map images and saves them as optimized WebP in public/maps/<slug>/.
  *
- *   bun scripts/fetch-maps.ts --slug hollow-knight <url>=<file.webp> [...]
+ *   bun scripts/fetch-maps.ts --slug hollow-knight <url-or-file>=<file.webp> [...]
  *   bun scripts/fetch-maps.ts --slug hollow-knight --manifest maps.json
+ *   bun scripts/fetch-maps.ts --slug hollow-knight --from-dir ./raw-maps
  *   bun scripts/fetch-maps.ts --list <pageUrl>   (prints the images on a page)
  *
  * The manifest is a JSON array of { "url": "...", "file": "dirtmouth.webp" }.
- * A URL can be a direct image or an HTML page with an og:image or a large <img>.
+ * A source can be a direct image URL, an HTML page, or a local image path.
  * Blocked downloads are never retried around protections. They go to a checklist
  * in tasks/missing-maps-<slug>.md so the user can drop the files in by hand.
  *
  * Exit codes: 0 all saved, 1 bad arguments, 2 some maps missing.
  */
 
-export { blockReason, extractImageUrl, fullSizeUrl, type ImageCandidate, listImages } from "./map-pages.ts";
+export {
+  blockReason,
+  extractImageUrl,
+  fullSizeUrl,
+  type ImageCandidate,
+  listImages,
+  mediaWikiApiUrl,
+} from "./map-pages.ts";
 
 export const MAX_WIDTH = 1600;
 export const WEBP_QUALITY = 82;
 const DELAY_MS = 1000;
+const LOCAL_IMAGE_EXT = /\.(webp|png|jpe?g|avif|gif)$/i;
 
 export type MapJob = { url: string; file: string };
 export type JobResult = { job: MapJob; ok: true; bytes: number } | { job: MapJob; ok: false; reason: string };
@@ -35,6 +44,23 @@ export type RunOptions = {
   error?: (line: string) => void;
 };
 
+function isHttpUrl(value: string): boolean {
+  return /^https?:\/\//i.test(value);
+}
+
+function jobsFromDir(dir: string): MapJob[] {
+  return readdirSync(dir)
+    .filter((name) => LOCAL_IMAGE_EXT.test(name))
+    .sort()
+    .map((name) => {
+      const stem = basename(name, extname(name))
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      return { url: resolve(dir, name), file: `${stem}.webp` };
+    });
+}
+
 export function parseArgs(argv: string[]): { slug: string; jobs: MapJob[] } {
   let slug = "";
   const jobs: MapJob[] = [];
@@ -45,6 +71,10 @@ export function parseArgs(argv: string[]): { slug: string; jobs: MapJob[] } {
       const path = argv[++i];
       if (!path) throw new Error("--manifest needs a file path");
       jobs.push(...(JSON.parse(readFileSync(path, "utf8")) as MapJob[]));
+    } else if (arg === "--from-dir") {
+      const dir = argv[++i];
+      if (!dir) throw new Error("--from-dir needs a directory path");
+      jobs.push(...jobsFromDir(dir));
     } else {
       const split = arg.lastIndexOf("=");
       if (split <= 0) throw new Error(`Expected <url>=<file.webp>, got "${arg}"`);
@@ -55,7 +85,8 @@ export function parseArgs(argv: string[]): { slug: string; jobs: MapJob[] } {
   if (jobs.length === 0) throw new Error("No maps given");
   for (const job of jobs) {
     if (!/^[\w.-]+\.webp$/i.test(job.file)) throw new Error(`File must be a plain name ending in .webp: "${job.file}"`);
-    new URL(job.url); // Throws on invalid URLs.
+    if (isHttpUrl(job.url)) new URL(job.url);
+    else if (!existsSync(job.url)) throw new Error(`Invalid URL or missing local file: "${job.url}"`);
   }
   return { slug, jobs };
 }
@@ -72,7 +103,7 @@ function writeMissing(root: string, slug: string, failed: Extract<JobResult, { o
   const lines = [
     `# Missing maps for ${slug}`,
     "",
-    `Save each image as WebP in \`public/maps/${slug}/\` with the file name below, then run \`bun run validate-guides\`.`,
+    `Save each image as WebP in \`public/maps/${slug}/\` (or drop PNG/JPG files in a folder and run \`bun run fetch-maps --slug ${slug} --from-dir <folder>\`), then run \`bun run validate-guides\`.`,
     "",
     ...failed.map(({ job, reason }) => `- [ ] \`${job.file}\` from ${job.url} (${reason})`),
     "",
@@ -118,9 +149,10 @@ export async function runFetchMaps(argv: string[], options: RunOptions = {}): Pr
 
   const results: JobResult[] = [];
   for (const [i, job] of args.jobs.entries()) {
-    if (i > 0) await sleep(DELAY_MS);
+    const remote = isHttpUrl(job.url);
+    if (i > 0 && remote) await sleep(DELAY_MS);
     try {
-      const got = await downloadImage(job.url, fetchImpl);
+      const got = remote ? await downloadImage(job.url, fetchImpl) : { buffer: readFileSync(job.url) };
       if ("reason" in got) {
         results.push({ job, ok: false, reason: got.reason });
       } else {

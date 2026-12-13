@@ -1,9 +1,20 @@
 export const MAX_BYTES = 30 * 1024 * 1024;
-export const USER_AGENT = "CompanionHub-MapFetcher/0.1";
+export const USER_AGENT =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
 
 export type FetchLike = (input: string | URL, init?: RequestInit) => Promise<Response>;
 export type ImageCandidate = { url: string; alt: string; width: number };
 export type DownloadResult = { buffer: Buffer } | { reason: string };
+
+function requestHeaders(accept: string, referer?: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    "user-agent": USER_AGENT,
+    accept,
+    "accept-language": "en-US,en;q=0.9",
+  };
+  if (referer) headers.referer = referer;
+  return headers;
+}
 
 /** Detects bot walls such as Cloudflare challenges, so we report them instead of fighting them. */
 export function blockReason(status: number, headers: Headers, body = ""): string | null {
@@ -15,9 +26,63 @@ export function blockReason(status: number, headers: Headers, body = ""): string
   return null;
 }
 
-/** MediaWiki serves resized thumbs at /thumb/<path>/<N>px-<name>. The original lives at /<path>. */
+/** Strips MediaWiki thumb and Fandom/Wikia resize segments to fetch full-resolution originals. */
 export function fullSizeUrl(url: string): string {
-  return url.replace(/\/thumb\/(.+?)\/\d+px-[^/]+$/, "/$1");
+  return url
+    .replace(/\/thumb\/(.+?)\/\d+px-[^/]+$/, "/$1")
+    .replace(
+      /\/revision\/latest\/(?:scale-to-width-down\/\d+|smart\/width\/\d+\/height\/\d+)(?:\?[^#]*)?$/i,
+      "/revision/latest",
+    );
+}
+
+/** Converts a MediaWiki /wiki/<Title> URL into its Action API imageinfo endpoint, or null if not MediaWiki. */
+export function mediaWikiApiUrl(pageUrl: string): string | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(pageUrl);
+  } catch {
+    return null;
+  }
+  const match = parsed.pathname.match(/^(.*)\/wiki\/(.+)$/);
+  if (!match?.[2]) return null;
+  const prefix = match[1] ?? "";
+  const title = decodeURIComponent(match[2]).replace(/#.*$/, "");
+  const api = new URL(`${prefix}/api.php`, parsed.origin);
+  api.searchParams.set("action", "query");
+  api.searchParams.set("generator", "images");
+  api.searchParams.set("gimlimit", "50");
+  api.searchParams.set("titles", title);
+  api.searchParams.set("prop", "imageinfo");
+  api.searchParams.set("iiprop", "url|size");
+  api.searchParams.set("format", "json");
+  return api.href;
+}
+
+type MediaWikiQueryResponse = {
+  query?: {
+    pages?: Record<string, { title?: string; imageinfo?: Array<{ url?: string; width?: number }> }>;
+  };
+};
+
+async function fetchMediaWikiImages(apiUrl: string, fetchImpl: FetchLike): Promise<ImageCandidate[] | null> {
+  const res = await fetchImpl(apiUrl, { headers: requestHeaders("application/json") });
+  if (!res.ok) return null;
+  const type = res.headers.get("content-type") ?? "";
+  if (!type.includes("json")) return null;
+  const data = (await res.json()) as MediaWikiQueryResponse;
+  const pages = Object.values(data.query?.pages ?? {});
+  const images: ImageCandidate[] = [];
+  for (const page of pages) {
+    const info = page.imageinfo?.[0];
+    if (!info?.url) continue;
+    images.push({
+      url: fullSizeUrl(info.url),
+      alt: (page.title ?? "").replace(/^File:/i, ""),
+      width: info.width ?? 0,
+    });
+  }
+  return images.sort((a, b) => b.width - a.width);
 }
 
 /** Every <img> on a page with its best-resolution URL, widest first. */
@@ -56,8 +121,14 @@ export function extractImageUrl(html: string, pageUrl: string): string | null {
 }
 
 /** Downloads an image from a direct image URL or resolves the best candidate from an HTML page. */
-export async function downloadImage(url: string, fetchImpl: FetchLike = fetch, depth = 0): Promise<DownloadResult> {
-  const res = await fetchImpl(url, { headers: { "user-agent": USER_AGENT, accept: "image/*,text/html;q=0.8" } });
+export async function downloadImage(
+  url: string,
+  fetchImpl: FetchLike = fetch,
+  depth = 0,
+  referer?: string,
+): Promise<DownloadResult> {
+  const target = fullSizeUrl(url);
+  const res = await fetchImpl(target, { headers: requestHeaders("image/webp,image/*,*/*;q=0.8", referer) });
   const type = res.headers.get("content-type") ?? "";
 
   if (type.includes("text/html")) {
@@ -66,9 +137,10 @@ export async function downloadImage(url: string, fetchImpl: FetchLike = fetch, d
     if (blocked) return { reason: blocked };
     if (!res.ok) return { reason: `HTTP ${res.status}` };
     if (depth > 0) return { reason: "redirected to another HTML page" };
-    const image = extractImageUrl(body, res.url || url);
+    const resolvedPage = res.url || target;
+    const image = extractImageUrl(body, resolvedPage);
     if (!image) return { reason: "page has no image to download, pass the direct image URL" };
-    return downloadImage(image, fetchImpl, depth + 1);
+    return downloadImage(image, fetchImpl, depth + 1, resolvedPage);
   }
 
   const blocked = blockReason(res.status, res.headers);
@@ -83,14 +155,20 @@ export async function downloadImage(url: string, fetchImpl: FetchLike = fetch, d
   return { buffer };
 }
 
-/** Fetches an HTML page and lists all candidate images, or reports why the page could not be read. */
+/** Fetches an HTML page and lists all candidate images, falling back to MediaWiki api.php when available. */
 export async function fetchPageImages(
   pageUrl: string,
   fetchImpl: FetchLike = fetch,
 ): Promise<{ images: ImageCandidate[] } | { reason: string }> {
-  const res = await fetchImpl(pageUrl, { headers: { "user-agent": USER_AGENT } });
+  const res = await fetchImpl(pageUrl, { headers: requestHeaders("text/html,application/xhtml+xml,*/*;q=0.8") });
   const body = await res.text();
   const blocked = blockReason(res.status, res.headers, body);
-  if (blocked || !res.ok) return { reason: blocked ?? `HTTP ${res.status}` };
-  return { images: listImages(body, res.url || pageUrl) };
+  if (!blocked && res.ok) return { images: listImages(body, res.url || pageUrl) };
+
+  const apiUrl = mediaWikiApiUrl(pageUrl);
+  if (apiUrl) {
+    const apiImages = await fetchMediaWikiImages(apiUrl, fetchImpl);
+    if (apiImages && apiImages.length > 0) return { images: apiImages };
+  }
+  return { reason: blocked ?? `HTTP ${res.status}` };
 }
