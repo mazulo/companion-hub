@@ -8,6 +8,7 @@ import { Button } from "@/ui/Button.tsx";
 import { Card } from "@/ui/Card.tsx";
 import { cn } from "@/ui/cn.ts";
 import { AlertIcon, ChevronDownIcon, GuideIcon, MapIcon } from "@/ui/icons.tsx";
+import { CardAiCopyButton } from "./CardAiCopyButton.tsx";
 
 type Props = {
   card: GuideCardData;
@@ -142,12 +143,19 @@ export function GuideCard({ card, open, highlighted, mapAreaName, onToggleOpen, 
                 {t.guide.readWalkthrough}
               </Button>
             )}
-            {onOpenMap && mapAreaName && (
-              <Button variant="secondary" className="w-full text-accent" onClick={onOpenMap}>
-                <MapIcon />
-                {t.guide.viewMap(mapAreaName)}
-              </Button>
-            )}
+            <div className="flex gap-2">
+              {onOpenMap && mapAreaName && (
+                <Button variant="secondary" className="min-w-0 flex-1 text-accent" onClick={onOpenMap}>
+                  <MapIcon />
+                  <span className="truncate">{t.guide.viewMap(mapAreaName)}</span>
+                </Button>
+              )}
+              <CardAiCopyButton
+                cardId={card.id}
+                preload={open}
+                className={onOpenMap && mapAreaName ? "shrink-0" : "w-full"}
+              />
+            </div>
           </div>
         </div>
       </div>

@@ -165,4 +165,28 @@ describe("GuideTab", () => {
     expect(onOpenMap).toHaveBeenCalledWith("hollow-market");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("copies a single card as Markdown for AI from the card drawer", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+
+    render(
+      <LocaleProvider>
+        <ProgressStoreProvider guide={guide} storage={memory()}>
+          <GuideTab onOpenMap={vi.fn()} />
+        </ProgressStoreProvider>
+      </LocaleProvider>,
+    );
+
+    const cardToggle = screen.getByRole("button", { name: /Buy the merchant's lantern/ });
+    fireEvent.click(cardToggle);
+    const article = cardToggle.closest("article")!;
+    fireEvent.click(within(article).getByRole("button", { name: "Copy for AI" }));
+
+    expect(await within(article).findByRole("button", { name: "Copied for AI!" })).toBeTruthy();
+    expect(writeText).toHaveBeenCalledWith(
+      expect.stringContaining("# Crypt Echoes (Demo) — Buy the merchant's lantern"),
+    );
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Previous card: [ ] Get the Dash Cloak"));
+  });
 });

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { copyText, downloadTextFile, exportFilename } from "./io.ts";
+import { canNativeShare, copyText, downloadTextFile, exportFilename, markdownFilename, shareTextFile } from "./io.ts";
 
 describe("io helpers", () => {
   afterEach(() => {
@@ -34,10 +34,44 @@ describe("io helpers", () => {
     expect(revokeUrl).toHaveBeenCalledWith("blob:test");
   });
 
-  it("exportFilename includes scope and ISO date", () => {
-    expect(exportFilename("example-demo.en", new Date("2026-12-06T12:00:00Z"))).toBe(
-      "companion-hub-example-demo.en-2026-12-06.json",
-    );
-    expect(exportFilename("all", new Date("2026-12-06T12:00:00Z"))).toBe("companion-hub-all-2026-12-06.json");
+  it("exportFilename and markdownFilename include scope and ISO date", () => {
+    const now = new Date("2026-12-06T12:00:00Z");
+    expect(exportFilename("example-demo.en", now)).toBe("companion-hub-example-demo.en-2026-12-06.json");
+    expect(exportFilename("all", now)).toBe("companion-hub-all-2026-12-06.json");
+    expect(markdownFilename("example-demo.en", now)).toBe("companion-hub-example-demo.en-2026-12-06.md");
+  });
+
+  it("shareTextFile prefers markdown file, falls back to text/plain on iOS-like canShare, and handles AbortError", async () => {
+    expect(canNativeShare(undefined)).toBe(false);
+    expect(await shareTextFile("guide.md", "# Hi", "Guide", undefined)).toBe("unsupported");
+
+    const shareMd = vi.fn().mockResolvedValue(undefined);
+    const canShareMd = vi.fn((d?: ShareData) => d?.files?.[0]?.type === "text/markdown");
+    expect(canNativeShare({ share: shareMd })).toBe(true);
+    expect(await shareTextFile("guide.md", "# Hi", "Guide", { share: shareMd, canShare: canShareMd })).toBe("shared");
+    expect(shareMd).toHaveBeenCalledWith(expect.objectContaining({ title: "guide.md" }));
+
+    // Simulate iOS Safari rejecting text/markdown but accepting text/plain.
+    const shareTxt = vi.fn().mockResolvedValue(undefined);
+    const canShareTxt = vi.fn((d?: ShareData) => d?.files?.[0]?.type === "text/plain");
+    expect(await shareTextFile("guide.md", "# Hi", "Guide", { share: shareTxt, canShare: canShareTxt })).toBe("shared");
+    expect(shareTxt).toHaveBeenCalledWith(expect.objectContaining({ title: "guide.txt" }));
+
+    // Fallback to inline text share for short payloads when files are unsupported.
+    const shareInline = vi.fn().mockResolvedValue(undefined);
+    expect(await shareTextFile("guide.md", "# Short", "Guide", { share: shareInline })).toBe("shared");
+    expect(shareInline).toHaveBeenCalledWith({ title: "Guide", text: "# Short" });
+
+    // Large payload when file share is unsupported returns unsupported instead of freezing text share.
+    expect(await shareTextFile("guide.md", "x".repeat(31_000), "Guide", { share: shareInline })).toBe("unsupported");
+
+    // User cancellation (AbortError) returns cancelled silently.
+    const abort = Object.assign(new Error("cancelled"), { name: "AbortError" });
+    const shareAbort = vi.fn().mockRejectedValue(abort);
+    expect(await shareTextFile("guide.md", "# Short", "Guide", { share: shareAbort })).toBe("cancelled");
+
+    // Non-abort errors return unsupported.
+    const shareFail = vi.fn().mockRejectedValue(new Error("boom"));
+    expect(await shareTextFile("guide.md", "# Short", "Guide", { share: shareFail })).toBe("unsupported");
   });
 });

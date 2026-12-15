@@ -12,9 +12,10 @@ type Props = {
   onChangeTab: (tab: Tab) => void;
   onSwitchGame: () => void;
   onOpenSync: () => void;
+  onOpenAiExport: () => void;
 };
 
-export function AppHeader({ activeTab, onChangeTab, onSwitchGame, onOpenSync }: Props) {
+export function AppHeader({ activeTab, onChangeTab, onSwitchGame, onOpenSync, onOpenAiExport }: Props) {
   const { t } = useLocale();
   const { guide } = useProgressStore();
   const data = useProgress((s) => s.data);
@@ -91,6 +92,10 @@ export function AppHeader({ activeTab, onChangeTab, onSwitchGame, onOpenSync }: 
 
           <div className="order-2 flex shrink-0 items-center gap-2 lg:order-5">
             <span className="text-xs text-gray-500">{guide.meta.language}</span>
+            <Button variant="outline" onClick={onOpenAiExport} aria-label={t.ai.headerLabel}>
+              <GuideIcon className="text-accent" />
+              {t.ai.headerButton}
+            </Button>
             <Button variant="outline" onClick={onOpenSync}>
               <SyncIcon />
               {t.syncJson}

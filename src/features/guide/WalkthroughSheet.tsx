@@ -5,6 +5,7 @@ import { Badge } from "@/ui/Badge.tsx";
 import { Button } from "@/ui/Button.tsx";
 import { AlertIcon, CloseIcon, MapIcon } from "@/ui/icons.tsx";
 import { Sheet } from "@/ui/Sheet.tsx";
+import { CardAiCopyButton } from "./CardAiCopyButton.tsx";
 
 type Props = {
   card: GuideCardData;
@@ -101,9 +102,12 @@ export function WalkthroughSheet({ card, open, mapAreaName, onClose, onOpenMap }
             {card.title}
           </h2>
         </div>
-        <Button variant="ghost" size="icon" onClick={onClose} aria-label={t.close}>
-          <CloseIcon />
-        </Button>
+        <div className="flex shrink-0 items-center gap-1">
+          <CardAiCopyButton cardId={card.id} preload={open} iconOnly />
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={t.close}>
+            <CloseIcon />
+          </Button>
+        </div>
       </div>
 
       <div className="space-y-4 px-5 py-4 text-[15px] leading-relaxed text-gray-200">

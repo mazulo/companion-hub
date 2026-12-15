@@ -129,6 +129,29 @@ export const ptBR = {
     pasteInvalid: "Não achei um código de retomada válido.",
     continueHere: "Continuar aqui",
   },
+  ai: {
+    headerButton: "IA",
+    headerLabel: "Exportar para IA (Claude, ChatGPT)",
+    title: "Exportar para IA",
+    hint: "Gera Markdown estruturado com seu progresso e regras do guia pra usar no Claude, ChatGPT ou Gemini.",
+    modeSafe: "Até onde parei (sem spoilers)",
+    modeSafeDesc: "Só cards feitos + seu card atual completo. Ideal pra colar no chat sem spoilers.",
+    modeCompact: "Guia inteiro compacto",
+    modeCompactDesc: "Todos os cards, passos, trackers e Atlas (sem roteiros longos).",
+    modeFull: "Guia inteiro completo (.md)",
+    modeFullDesc: "Inclui todos os roteiros longos. Melhor baixar ou compartilhar como arquivo.",
+    spoilerWarn: "Atenção: este modo inclui áreas e chefes futuros que você ainda não chegou.",
+    largeWarn: (kb: number) =>
+      `Arquivo grande (~${kb} KB): prefira baixar ou compartilhar .md em vez de colar no celular.`,
+    sizeLabel: (kb: number) => `Tamanho estimado: ~${kb} KB`,
+    copyMarkdown: "Copiar Markdown",
+    downloadMarkdown: "Baixar .md",
+    shareMarkdown: "Compartilhar .md",
+    shared: "Compartilhado!",
+    shareFailed: "Não deu pra compartilhar. Use Baixar .md.",
+    copyCard: "Copiar p/ IA",
+    cardCopied: "Copiado p/ IA!",
+  },
 };
 
 export type Strings = typeof ptBR;

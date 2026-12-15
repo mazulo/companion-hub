@@ -14,6 +14,9 @@ import { useGuide } from "./useGuide.ts";
 const AtlasTab = lazy(() => import("@/features/atlas/AtlasTab.tsx").then((m) => ({ default: m.AtlasTab })));
 const TrackersTab = lazy(() => import("@/features/trackers/TrackersTab.tsx").then((m) => ({ default: m.TrackersTab })));
 const SyncDialog = lazy(() => import("@/features/sync/SyncDialog.tsx").then((m) => ({ default: m.SyncDialog })));
+const LlmExportSheet = lazy(() =>
+  import("@/features/sync/LlmExportSheet.tsx").then((m) => ({ default: m.LlmExportSheet })),
+);
 const ResumeSheet = lazy(() => import("@/features/resume/ResumeSheet.tsx").then((m) => ({ default: m.ResumeSheet })));
 
 type GameRoute = Extract<Route, { name: "game" }>;
@@ -50,6 +53,7 @@ function LoadedGame({ guide, route, navigate }: Props & { guide: Guide }) {
   const onboarded = useProgress((s) => s.data.ui.onboarded);
   const hasProgress = useProgress((s) => hasAnyProgress(s.data));
   const [syncOpen, setSyncOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
   const [pastedCode, setPastedCode] = useState<string | undefined>(undefined);
   const previousTab = useRef(route.tab);
   const go = (tab: Tab, extra: Partial<GameRoute> = {}) => navigate({ name: "game", key: route.key, tab, ...extra });
@@ -85,6 +89,7 @@ function LoadedGame({ guide, route, navigate }: Props & { guide: Guide }) {
         onChangeTab={(tab) => go(tab)}
         onSwitchGame={() => navigate({ name: "home" })}
         onOpenSync={() => setSyncOpen(true)}
+        onOpenAiExport={() => setAiOpen(true)}
       />
       <div className="mx-auto max-w-xl lg:max-w-7xl">
         {route.tab === "guide" && (
@@ -116,6 +121,11 @@ function LoadedGame({ guide, route, navigate }: Props & { guide: Guide }) {
               setPastedCode(code);
             }}
           />
+        </Suspense>
+      )}
+      {aiOpen && (
+        <Suspense fallback={null}>
+          <LlmExportSheet open={aiOpen} onClose={() => setAiOpen(false)} />
         </Suspense>
       )}
       {resumeOpen && (
